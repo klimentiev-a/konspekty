@@ -635,6 +635,7 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;text-renderi
 .tablewrap{border-radius:14px;box-shadow:var(--sh1)}
 .sect.brief{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh1);padding:24px 28px;margin-top:18px}
 .sect.brief h2{margin-top:0;font-size:22px;letter-spacing:-.02em}
+.bdn{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 4px}.bdn select{flex:1;min-width:0;max-width:260px;text-align:center;background:var(--surface);color:var(--ink,inherit);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}.bdn .chip{white-space:nowrap}.bdn .chip[disabled]{opacity:.35;pointer-events:none}@media (max-width:640px){.bdn .chip{padding:8px 10px}}
 .sect.brief .pitch p{font-size:16.5px;line-height:1.62;margin:12px 0;padding-left:16px;position:relative;border:0}
 .sect.brief .pitch p:before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 @media (max-width:640px){.sect.brief{padding:18px 18px;border-radius:16px}}
@@ -1997,10 +1998,17 @@ function moversRU(n){var o=M.ru||{};var a=Object.keys(o).filter(function(k){var 
 function moversW(n){var o=(M.snap&&M.snap.us)||{};var a=Object.keys(o).filter(function(k){return WMAP[k]&&o[k].ch!=null}).map(function(k){return {k:k,n:WMAP[k][1],c:o[k].ch,p:o[k].p}});
   a.sort(function(x,y){return y.c-x.c});return {up:a.slice(0,n),dn:a.slice(-n).reverse()}}
 function mvRow(x,href){return '<a class="mv" href="'+href+'"><b>'+esc(x.n)+'</b><span>'+esc(x.k)+'</span><i>'+pct(x.c)+'</i></a>'}
+var BD={day:null,cache:{},busy:false};
+function bdFmt(d){return new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'})}
+function bdGo(d){var B=S.brief;if(!B)return;if(d===B.cur){BD.day=null;drawMarkets(true);return}
+  if(BD.cache[d]){BD.day=d;drawMarkets(true);return}
+  BD.busy=true;fetch('rynok/days/'+d+'.json?v='+Math.floor(Date.now()/600000)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){BD.cache[d]=j;BD.day=d}).catch(function(){}).then(function(){BD.busy=false;drawMarkets(true)})}
 function briefBlock(){
-  var B=S.brief;if(!B||!B.pitch||!B.pitch.length)return '';
-  var h='<div class="sect brief"><h2>Коротко: что сейчас на рынке <small class="mut">разбор на '+esc(B.asof||'')+'</small></h2><div class="pitch">'+B.pitch.map(function(t,i){return '<p'+(i>=2?' class="pm"':'')+'>'+esc(t)+'</p>'}).join('')+(B.pitch.length>2?'<button type="button" class="chip pmb" data-pm>Читать дальше</button>':'')+'</div>';
-  if(B.themes&&B.themes.length)h+=fold('bth','Темы месяца: '+B.themes.length,'<div class="themes">'+B.themes.map(function(t){return '<details class="btm"><summary><span class="tag">'+esc(t.tag||'')+'</span><b>'+esc(t.title)+'</b></summary><p>'+esc(t.lead||'')+'</p>'+((t.facts||[]).length?'<ul>'+t.facts.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'</details>'}).join('')+'</div>');
+  var B0=S.brief;if(!B0||!B0.pitch||!B0.pitch.length)return '';
+  var days=B0.days||[],cur=B0.cur,sel=BD.day&&BD.cache[BD.day]?BD.day:cur,B=sel===cur?B0:BD.cache[sel],i=days.indexOf(sel);
+  var nav=days.length>1?'<div class="bdn"><button type="button" class="chip" data-bd="'+(i>0?days[i-1]:'')+'"'+(i>0?'':' disabled')+' aria-label="Предыдущий день">‹ '+(i>0?esc(bdFmt(days[i-1])):'')+'</button><select data-bdsel aria-label="День разбора">'+days.slice().reverse().map(function(d){return '<option value="'+d+'"'+(d===sel?' selected':'')+'>'+esc(bdFmt(d))+(d===cur?' · сегодня':'')+'</option>'}).join('')+'</select><button type="button" class="chip" data-bd="'+(i<days.length-1?days[i+1]:'')+'"'+(i<days.length-1?'':' disabled')+' aria-label="Следующий день">'+(i<days.length-1?esc(bdFmt(days[i+1])):'')+' ›</button></div>':'';
+  var h='<div class="sect brief"><h2>Коротко: что на рынке <small class="mut">разбор на '+esc(B.asof||'')+'</small></h2>'+nav+(sel!==cur?'<p class="note">Архивный разбор: цифры и оценки на тот день, не на сегодня.</p>':'')+'<div class="pitch">'+B.pitch.map(function(t,i){return '<p'+(i>=2?' class="pm"':'')+'>'+esc(t)+'</p>'}).join('')+(B.pitch.length>2?'<button type="button" class="chip pmb" data-pm>Читать дальше</button>':'')+'</div>';
+  if(B.themes&&B.themes.length)h+=fold('bth'+(sel===cur?'':'a'),'Темы дня: '+B.themes.length,'<div class="themes">'+B.themes.map(function(t){return '<details class="btm"><summary><span class="tag">'+esc(t.tag||'')+'</span><b>'+esc(t.title)+'</b></summary><p>'+esc(t.lead||'')+'</p>'+((t.facts||[]).length?'<ul>'+t.facts.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'</details>'}).join('')+'</div>');
   return h+'</div>'}
 function vWeek(){
   var D=XD.dig,sn=M.snap,h='<div>';
@@ -2268,7 +2276,8 @@ function bdbBlock(q){
 }
 view.addEventListener('input',function(e){var i=e.target;if(!i.classList||!i.classList.contains('nq'))return;NQ=i.value;clearTimeout(NQT);NQT=setTimeout(function(){nsRender();if(NQ.trim().length>1&&typeof loadTexts==='function'){loadTexts().then(function(){return loadTextsArch()}).then(function(){if(i.value===NQ)nsRender()})}},180);clearTimeout(NQW);NQW=setTimeout(function(){var q=NQ.trim();if(q.length>2&&NWEB.q!==q&&nsFind(q).items.length<3)nsWeb(q)},900)});
 view.addEventListener('click',function(e){var b=e.target.closest('[data-nweb]');if(b)nsWeb(NQ.trim())});
-view.addEventListener('click',function(e){var pm=e.target.closest('[data-pm]');if(pm){pm.closest('.pitch').classList.add('open');return}if(e.target.closest('[data-nlist]')){NLIST+=150;drawMarkets(true);return}var na=e.target.closest('[data-narch]');if(na){NARCH=+na.getAttribute('data-narch');NLIST=120;drawMarkets(true);window.scrollTo(0,0);return}var b=e.target.closest('[data-nf]');if(b){NF=b.getAttribute('data-nf');drawMarkets(true)}var ns=e.target.closest('[data-nfset]');if(ns)NF=ns.getAttribute('data-nfset')});
+view.addEventListener('change',function(e){var sl=e.target.closest('[data-bdsel]');if(sl)bdGo(sl.value)});
+view.addEventListener('click',function(e){var bd=e.target.closest('[data-bd]');if(bd){if(bd.getAttribute('data-bd'))bdGo(bd.getAttribute('data-bd'));return}var pm=e.target.closest('[data-pm]');if(pm){pm.closest('.pitch').classList.add('open');return}if(e.target.closest('[data-nlist]')){NLIST+=150;drawMarkets(true);return}var na=e.target.closest('[data-narch]');if(na){NARCH=+na.getAttribute('data-narch');NLIST=120;drawMarkets(true);window.scrollTo(0,0);return}var b=e.target.closest('[data-nf]');if(b){NF=b.getAttribute('data-nf');drawMarkets(true)}var ns=e.target.closest('[data-nfset]');if(ns)NF=ns.getAttribute('data-nfset')});
 
 /* ---------------- интерактивный график цены ---------------- */
 var PC={d:null,sel:null,hov:null,drag:null,unit:' ₽',marks:[],mk:null,tic:null};

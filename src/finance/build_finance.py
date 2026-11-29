@@ -79,6 +79,21 @@ try:
     _ry = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'rynok', 'content.json'), encoding='utf-8'))
     static['brief'] = {'asof': _ry.get('asof', ''), 'pitch': _ry.get('pitch', []), 'phrases': _ry.get('phrases', []),
                        'themes': [{'tag': t.get('tag', ''), 'title': t.get('title', ''), 'lead': t.get('lead', ''), 'facts': t.get('facts', [])} for t in _ry.get('themes', [])]}
+    # архив разборов по дням: src/rynok/archive/<ГГГГ-ММ-ДД>.json (сегодняшний пишется из content.json), страница грузит день по клику
+    import re as _re, shutil as _sh
+    _M = {'января':1,'февраля':2,'марта':3,'апреля':4,'мая':5,'июня':6,'июля':7,'августа':8,'сентября':9,'октября':10,'ноября':11,'декабря':12}
+    _m = _re.match(r'(\d+) (\w+) (\d{4})', _ry.get('asof', ''))
+    _adir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'rynok', 'archive'); os.makedirs(_adir, exist_ok=True)
+    if _m:
+        _iso = '%s-%02d-%02d' % (_m[3], _M[_m[2]], int(_m[1]))
+        json.dump({'date': _iso, 'asof': _ry['asof'], 'pitch': _ry.get('pitch', []), 'themes': static['brief']['themes'],
+                   'kpi': [{k: x.get(k) for k in ('label', 'value', 'delta', 'date')} for x in _ry.get('kpi', [])]},
+                  open(os.path.join(_adir, _iso + '.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+        static['brief']['cur'] = _iso
+    _ddir = os.path.join(os.path.dirname(out) or '.', 'rynok', 'days'); os.makedirs(_ddir, exist_ok=True)
+    _days = sorted(f[:-5] for f in os.listdir(_adir) if f.endswith('.json'))
+    for d_ in _days: _sh.copy(os.path.join(_adir, d_ + '.json'), os.path.join(_ddir, d_ + '.json'))
+    static['brief']['days'] = _days
 except Exception as e:
     print('brief:', e); static['brief'] = None
 # аналитика облигаций за 10 лет (src/rynok/bonds10.json) — вкладка «Риск и доходность»
