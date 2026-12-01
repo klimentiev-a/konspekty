@@ -1757,8 +1757,9 @@ function artLinkify(c,def){
       while((m2=re2.exec(seg.slice(ki)))){
         var a=ki+m2.index;
         if(a>l2)out.appendChild(document.createTextNode(seg.slice(l2,a)));
-        var _sg=seg.slice(ki),_e=m2.index+m2[0].length,_rg=m2[2]!==undefined&&(/^\s?[–—-]\s?\d/.test(_sg.slice(_e))||/\d\s?[–—-]\s?$/.test(_sg.slice(0,m2.index)));
-        if(m2[2]!==undefined&&!_rg&&artHas(code,m2[2])){var an=document.createElement('a');an.className='art';an.href='#';an.setAttribute('data-art',m2[2]);an.setAttribute('data-code',code);if(part)an.setAttribute('data-part',part);else if(ctx)an.setAttribute('data-ctx',ctx);an.textContent=m2[2];out.appendChild(an);any=true}
+        var _rm=m2[2]!==undefined&&artHas(code,m2[2])?/^(\s?[–—-]\s?)(\d{1,4})(?![\d.])/.exec(seg.slice(ki+m2.index+m2[0].length)):null;
+        if(_rm&&+_rm[2]>+m2[2]&&+_rm[2]-+m2[2]<=15&&artHas(code,_rm[2])){var rn=document.createElement('a');rn.className='art';rn.href='#';rn.setAttribute('data-art',m2[2]);rn.setAttribute('data-to',_rm[2]);rn.setAttribute('data-code',code);rn.textContent=m2[2]+_rm[1]+_rm[2];out.appendChild(rn);any=true;l2=a+rn.textContent.length;re2.lastIndex=(a-ki)+rn.textContent.length;continue}
+        if(m2[2]!==undefined&&artHas(code,m2[2])){var an=document.createElement('a');an.className='art';an.href='#';an.setAttribute('data-art',m2[2]);an.setAttribute('data-code',code);if(part)an.setAttribute('data-part',part);else if(ctx)an.setAttribute('data-ctx',ctx);an.textContent=m2[2];out.appendChild(an);any=true}
         else out.appendChild(document.createTextNode(m2[0]));
         l2=a+m2[0].length;
       }
@@ -1913,6 +1914,9 @@ function artOpen(code,n,part,anchor,only){
   $('.at',artSheet).textContent='Статья '+n+' '+nm;
   b.innerHTML='<p class="src">Загружаю текст…</p>';clearTimeout(artT);artSheet.hidden=false;artPlace(anchor);requestAnimationFrame(function(){requestAnimationFrame(function(){artSheet.classList.add('open')})});
   artLoad(code).then(function(L){
+    var to=anchor&&anchor.getAttribute&&anchor.getAttribute('data-to');
+    if(to){var hh='',k;for(k=+n;k<=+to;k++){var ak=L[String(k)];if(ak){hh+='<h4 style="margin:.9em 0 .4em;font:600 15px/1.35 var(--serif)">Статья '+k+(ak.t?'. '+esc(ak.t):'')+'</h4>';ak.p.forEach(function(q){hh+='<p>'+esc(q)+'</p>'})}}
+      $('.at',artSheet).textContent='Статьи '+n+'–'+to+' '+nm;b.innerHTML=hh;b.scrollTop=0;artPlace(anchor);return}
     var a=L[n];if(!a)throw 0;
     $('.at',artSheet).textContent='Статья '+n+' '+nm+(a.t?'. '+a.t:'');
     var hit=part?refPick(a,part):semPick(a,anchor&&anchor.getAttribute&&anchor.getAttribute('data-ctx')),first=-1,h='',i,inOn=false;
