@@ -37,4 +37,10 @@ assert nf==1,'fonts'
 _g=os.path.join(os.path.dirname(os.path.abspath(__file__)),'gate_artem.html')
 assert t.count('<meta charset="utf-8">')>=1
 t=t.replace('<meta charset="utf-8">','<meta charset="utf-8">'+open(_g,encoding='utf-8').read(),1)
+# «Обновлено …» внизу списка предметов: дата сборки по Москве (раньше стояла вручную «12 окт»)
+import datetime
+_m=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек']
+_d=datetime.datetime.utcnow()+datetime.timedelta(hours=3)
+t,_n=re.subn(r'(<div class="railfoot">)Обновлено [^<]*(</div>)',lambda m:m.group(1)+'Обновлено %d %s'%(_d.day,_m[_d.month-1])+m.group(2),t)
+assert _n==1,'railfoot'
 open(out,'w',encoding='utf-8').write(t);print('ok',len(t.encode()))
