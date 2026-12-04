@@ -56,12 +56,12 @@ function month(){
   for(var d=1;d<=dim;d++){var s=vy+'-'+p2(vm+1)+'-'+p2(d);h+='<button type="button" class="d'+(s===td?' t':'')+(s===sel?' s':'')+'" data-d="'+s+'">'+d+'<u>'+dots(by[s]||[])+'</u></button>'}
   $('dlg').innerHTML=h;$('dlmt').textContent=MON[vm]+' '+vy}
 function list(){
-  var now=Date.now(),td=todayS(),L=all().sort(sortF),out='',cur='',n=0,openDay=false;
+  var now=Date.now(),td=todayS(),L=all().sort(function(a,b){var x=a.date<td?1:0,y=b.date<td?1:0;return x!==y?x-y:(x&&y?sortF(b,a):sortF(a,b))}),out='',cur='',n=0,openDay=false,sep=false;
   function close(){if(openDay){out+='</div></div>';openDay=false}}
   L.forEach(function(t){var dn=!!done[t.id];
     if(sel&&t.date!==sel)return;
     if(filt==='open'&&dn)return;if(filt==='done'&&!dn)return;
-    if(t.date!==cur){close();cur=t.date;var r=diffD(cur,td),rel=r===0?'сегодня':r===1?'завтра':r===-1?'вчера':r>1&&r<15?'через '+r+' дн.':r<0?(-r)+' дн. назад':'',a=cur.split('-');
+    if(t.date!==cur){close();cur=t.date;if(!sep&&cur<td&&!sel&&filt!=='done'){sep=true;out+='<div class="dl-sep">Просрочено и прошло</div>'}var r=diffD(cur,td),rel=r===0?'сегодня':r===1?'завтра':r===-1?'вчера':r>1&&r<15?'через '+r+' дн.':r<0?(-r)+' дн. назад':'',a=cur.split('-');
       out+='<div class="dl-day'+(r===0?' t':'')+'"><div class="dl-dh"><b>'+(+a[2])+'</b><small>'+WS[dow(cur)]+', '+MG[+a[1]-1]+'</small>'+(rel?'<span class="dl-rel">'+rel+'</span>':'')+'</div><div>';openDay=true}
     var late=!dn&&en(t)<now,e=en(t),s=st(t),inw=!dn&&s!=null&&now>=s&&now<e,foot='';
     if(!dn&&!late){if(inw)foot='<span class="ft">Идёт сейчас · осталось '+dur(e-now)+'</span>';else if(e-now<864e5)foot='<span class="ft">Осталось '+dur((s!=null&&now<s?s:e)-now)+'</span>'}

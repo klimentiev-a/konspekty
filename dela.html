@@ -315,6 +315,8 @@ h1.brand{line-height:0;margin:4px 0 14px}h1.brand .wm{height:clamp(52px,12vw,76p
 .dl-it{padding:14px 12px 14px 18px;gap:10px}.dl-it .tt{font-size:17px}
 .dl-mb{height:40px}
 }
+
+.dl-sep{margin:22px 2px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 </style></head><body>
 <div class="w dl">
   <div class="top"><a href="artem.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Артем</a><div class="tr"><button type="button" class="thm" id="thm" aria-label="Оформление" title="Оформление"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button></div></div>
@@ -348,14 +350,96 @@ h1.brand{line-height:0;margin:4px 0 14px}h1.brand .wm{height:clamp(52px,12vw,76p
 <script>
 (function(){
 var TASKS=[
- {"id":"lms-py-sr3","date":"2026-11-27","end":"15:05","title":"Самостоятельная работа 3","course":"Основы программирования на Python","kind":"test","src":"lms","note":"Закрывается сегодня в 15:05."},
- {"id":"lms-ai-v4-1127","date":"2026-11-27","time":"20:00","end":"23:59","title":"Тест «ВАРИАНТ 4»","course":"Введение в ИИ: инструменты и промпты (промпт-инжиниринг)","kind":"test","src":"lms","note":"Открыт сегодня с 20:00 до 23:59."},
- {"id":"lms-ai-v4-1204","date":"2026-12-04","time":"21:00","end":"23:59","title":"Тест «ВАРИАНТ 4»","course":"Введение в ИИ: инструменты и промпты (промпт-инжиниринг)","kind":"test","src":"lms"},
- {"id":"lms-py-project","date":"2026-12-05","end":"23:59","title":"Проект: загрузить критерии и файлы","course":"Основы программирования на Python","kind":"work","src":"lms","note":"Жёсткий дедлайн. Загружает один участник группы, в группу записаться обязательно. Нужны: файл .ipynb с кодом, файл, который получился в результате работы кода, описание сюжета и блок-схема."},
- {"id":"lms-py-sr4","date":"2026-12-07","time":"13:00","end":"13:25","title":"Самостоятельная работа 4","course":"Основы программирования на Python","kind":"test","src":"lms","note":"Окно всего 25 минут."},
- {"id":"lms-ai-v4-1211","date":"2026-12-11","time":"21:00","end":"23:59","title":"Тест «ВАРИАНТ 4»","course":"Введение в ИИ: инструменты и промпты (промпт-инжиниринг)","kind":"test","src":"lms"},
- {"id":"lms-ai-v4-1218","date":"2026-12-18","time":"21:00","end":"23:59","title":"Тест «ВАРИАНТ 4»","course":"Введение в ИИ: инструменты и промпты (промпт-инжиниринг)","kind":"test","src":"lms"},
- {"id":"lms-ai-v4-1225","date":"2026-12-25","end":"23:59","title":"Тест «ВАРИАНТ 4» закрывается","course":"Введение в ИИ: инструменты и промпты (промпт-инжиниринг)","kind":"test","src":"lms"}
+ {
+  "id": "lms-py-sr3",
+  "date": "2026-11-27",
+  "end": "15:05",
+  "title": "Самостоятельная работа 3",
+  "course": "Основы программирования на Python",
+  "kind": "test",
+  "src": "lms",
+  "note": "Закрывается сегодня в 15:05."
+ },
+ {
+  "id": "lms-ai-v4-1127",
+  "date": "2026-11-27",
+  "time": "20:00",
+  "end": "23:59",
+  "title": "Тест «ВАРИАНТ 4»",
+  "course": "Введение в ИИ: инструменты и промпты (промпт-инжиниринг)",
+  "kind": "test",
+  "src": "lms",
+  "note": "Открыт сегодня с 20:00 до 23:59."
+ },
+ {
+  "id": "me-civil8-fri-1204",
+  "date": "2026-12-04",
+  "title": "Статьи к пятнице: Егоров (ст. 169 ГК), Чупрунов (симулятивные сделки)",
+  "course": "Гражданское право",
+  "kind": "task",
+  "src": "me",
+  "note": "Пересказ — в конспекте «Недействительность сделок», вкладка «К пятнице». Вопросы 1–9 и задачи 1–8: срок преподаватель не указала (сверить)."
+ },
+ {
+  "id": "lms-ai-v4-1204",
+  "date": "2026-12-04",
+  "time": "21:00",
+  "end": "23:59",
+  "title": "Тест «ВАРИАНТ 4»",
+  "course": "Введение в ИИ: инструменты и промпты (промпт-инжиниринг)",
+  "kind": "test",
+  "src": "lms"
+ },
+ {
+  "id": "lms-py-project",
+  "date": "2026-12-05",
+  "end": "23:59",
+  "title": "Проект: загрузить критерии и файлы",
+  "course": "Основы программирования на Python",
+  "kind": "work",
+  "src": "lms",
+  "note": "Жёсткий дедлайн. Загружает один участник группы, в группу записаться обязательно. Нужны: файл .ipynb с кодом, файл, который получился в результате работы кода, описание сюжета и блок-схема."
+ },
+ {
+  "id": "lms-py-sr4",
+  "date": "2026-12-07",
+  "time": "13:00",
+  "end": "13:25",
+  "title": "Самостоятельная работа 4",
+  "course": "Основы программирования на Python",
+  "kind": "test",
+  "src": "lms",
+  "note": "Окно всего 25 минут."
+ },
+ {
+  "id": "lms-ai-v4-1211",
+  "date": "2026-12-11",
+  "time": "21:00",
+  "end": "23:59",
+  "title": "Тест «ВАРИАНТ 4»",
+  "course": "Введение в ИИ: инструменты и промпты (промпт-инжиниринг)",
+  "kind": "test",
+  "src": "lms"
+ },
+ {
+  "id": "lms-ai-v4-1218",
+  "date": "2026-12-18",
+  "time": "21:00",
+  "end": "23:59",
+  "title": "Тест «ВАРИАНТ 4»",
+  "course": "Введение в ИИ: инструменты и промпты (промпт-инжиниринг)",
+  "kind": "test",
+  "src": "lms"
+ },
+ {
+  "id": "lms-ai-v4-1225",
+  "date": "2026-12-25",
+  "end": "23:59",
+  "title": "Тест «ВАРИАНТ 4» закрывается",
+  "course": "Введение в ИИ: инструменты и промпты (промпт-инжиниринг)",
+  "kind": "test",
+  "src": "lms"
+ }
 ];
 var KIND={test:'Тест',work:'Сдача',task:'Дело'},KC={test:'k1',work:'k2',task:'k3'},DC={test:'',work:'b',task:'c'};
 var MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -413,12 +497,12 @@ function month(){
   for(var d=1;d<=dim;d++){var s=vy+'-'+p2(vm+1)+'-'+p2(d);h+='<button type="button" class="d'+(s===td?' t':'')+(s===sel?' s':'')+'" data-d="'+s+'">'+d+'<u>'+dots(by[s]||[])+'</u></button>'}
   $('dlg').innerHTML=h;$('dlmt').textContent=MON[vm]+' '+vy}
 function list(){
-  var now=Date.now(),td=todayS(),L=all().sort(sortF),out='',cur='',n=0,openDay=false;
+  var now=Date.now(),td=todayS(),L=all().sort(function(a,b){var x=a.date<td?1:0,y=b.date<td?1:0;return x!==y?x-y:(x&&y?sortF(b,a):sortF(a,b))}),out='',cur='',n=0,openDay=false,sep=false;
   function close(){if(openDay){out+='</div></div>';openDay=false}}
   L.forEach(function(t){var dn=!!done[t.id];
     if(sel&&t.date!==sel)return;
     if(filt==='open'&&dn)return;if(filt==='done'&&!dn)return;
-    if(t.date!==cur){close();cur=t.date;var r=diffD(cur,td),rel=r===0?'сегодня':r===1?'завтра':r===-1?'вчера':r>1&&r<15?'через '+r+' дн.':r<0?(-r)+' дн. назад':'',a=cur.split('-');
+    if(t.date!==cur){close();cur=t.date;if(!sep&&cur<td&&!sel&&filt!=='done'){sep=true;out+='<div class="dl-sep">Просрочено и прошло</div>'}var r=diffD(cur,td),rel=r===0?'сегодня':r===1?'завтра':r===-1?'вчера':r>1&&r<15?'через '+r+' дн.':r<0?(-r)+' дн. назад':'',a=cur.split('-');
       out+='<div class="dl-day'+(r===0?' t':'')+'"><div class="dl-dh"><b>'+(+a[2])+'</b><small>'+WS[dow(cur)]+', '+MG[+a[1]-1]+'</small>'+(rel?'<span class="dl-rel">'+rel+'</span>':'')+'</div><div>';openDay=true}
     var late=!dn&&en(t)<now,e=en(t),s=st(t),inw=!dn&&s!=null&&now>=s&&now<e,foot='';
     if(!dn&&!late){if(inw)foot='<span class="ft">Идёт сейчас · осталось '+dur(e-now)+'</span>';else if(e-now<864e5)foot='<span class="ft">Осталось '+dur((s!=null&&now<s?s:e)-now)+'</span>'}
