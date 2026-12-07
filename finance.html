@@ -528,7 +528,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .bf.cf label input{width:100%}
 .bf.cf label.wide{grid-column:1/-1}
 #c-out .dt td,#c-out .dt th{padding:7px 10px}
-tr[data-bond],table[data-t="ru"] tbody tr,table[data-t="us"] tbody tr,table[data-t="cr"] tbody tr{cursor:pointer}
+table[data-t="ru"] tbody tr,table[data-t="us"] tbody tr,table[data-t="cr"] tbody tr{cursor:pointer}
 .stat button{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font:500 12.5px/1.2 var(--sans);color:var(--fg)}
 .sect{margin-top:30px}
 .rkt5{width:100%;border-collapse:collapse;font:500 14px/1.3 var(--sans);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1003,7 +1003,6 @@ var TRACKS=[
  ['Справка','Возвращайся по необходимости: маршрут на год, глоссарий, источники',['marshrut','glossariy','istochniki']]];
 (function(){var order=[];TRACKS.forEach(function(tr){tr[2].forEach(function(id){var c=CH.filter(function(x){return x.id===id})[0];if(c&&order.indexOf(c)<0)order.push(c)})});
   CH.forEach(function(c){if(order.indexOf(c)<0)order.push(c)});CH=order;CH.forEach(function(c,i){c.i=i})})();
-var CALC_LINK={'npv-irr':['npv','Посчитать NPV и IRR'],'wacc':['wacc','Посчитать WACC'],'dcf':['dcf','Собрать свой DCF'],'ma-lbo':['lbo','Посчитать LBO'],'struktura-kapitala':['wacc','Поиграть со структурой капитала'],'rynki-kapitala':['npv','Калькулятор потоков'],'praktikum':['npv','Проверить ответы в калькуляторах']};
 /* пройденные уроки: localStorage 'fin:done' = {id:1} (общий для глав обучения; секторы не считаются) */
 /* сброс прогресса: учебник пересобран 11.11.2026, Артём проходит заново. Один раз на устройство; метка времени сброса фиксированная, чтобы сброс на втором устройстве не стёр новый прогресс с первого */
 try{if(store('fin:epoch')!=='2'){store('fin:done','{}');store('fin:quiz','{}');store('fin:qa','{}');try{localStorage.removeItem('fin:last')}catch(e){}store('fin:epoch','2');try{var _m=JSON.parse(localStorage.getItem('sync:meta')||'{}')||{};['fin:done','fin:quiz','fin:qa'].forEach(function(k){_m[k]=1794348000000});localStorage.setItem('sync:meta',JSON.stringify(_m))}catch(e){}}}catch(e){}
@@ -1332,20 +1331,6 @@ function loadIdx(){
   .then(function(j){var m=iss(j.marketdata),o={};Object.keys(m).forEach(function(k){o[k]={v:m[k].CURRENTVALUE,ch:m[k].LASTCHANGEPRC,tm:m[k].UPDATETIME}});M.idx=o;M.t.idx=new Date();M.err.idx=0})
   .catch(function(){M.err.idx=1;return loadSnap().then(function(sn){if(sn&&sn.idx)M.idx=sn.idx})});
 }
-var BPR=null;
-function loadBonds(){
-  if(BPR)return BPR;
-  var cols='securities.columns=SECID,SHORTNAME,MATDATE,OFFERDATE,COUPONPERCENT,COUPONPERIOD,PREVPRICE,FACEUNIT,FACEVALUE,YIELDATPREVWAPRICE,LISTLEVEL&marketdata.columns=SECID,LAST,YIELD,DURATION,VALTODAY,UPDATETIME';
-  function one(board){return getJSON(ISS+'bonds/boards/'+board+'/securities.json?iss.meta=off&iss.only=securities,marketdata&'+cols,20000).then(function(j){var s=iss(j.securities),m=iss(j.marketdata),a=[];Object.keys(s).forEach(function(k){var x=s[k],y=m[k]||{};
-      a.push({id:k,n:x.SHORTNAME,mat:x.MATDATE,off:x.OFFERDATE,c:x.COUPONPERCENT,per:x.COUPONPERIOD,p:y.LAST||x.PREVPRICE,y:y.YIELD||x.YIELDATPREVWAPRICE||null,d:y.DURATION?y.DURATION/365:null,vol:y.VALTODAY||0,cur:x.FACEUNIT,fv:x.FACEVALUE,lvl:x.LISTLEVEL,tm:y.UPDATETIME,bd:board})});return a}).catch(function(){return null})}
-  function fill(ofz,corp,muni){M.bonds.ofz=ofz;M.bonds.corp=corp;M.bonds.muni=muni;M.bonds.all=ofz.concat(corp,muni)}
-  BPR=Promise.all([one('TQOB'),one('TQCB'),one('TQIR')]).then(function(r){
-    if(!r[0]&&!r[1])throw 0;
-    var gov=r[0]||[],isOfz=function(x){return /^SU2\d/.test(x.id)};
-    fill(gov.filter(isOfz),(r[1]||[]).concat(r[2]||[]),gov.filter(function(x){return !isOfz(x)}));M.t.bonds=new Date();M.err.bonds=0})
-  .catch(function(){M.err.bonds=1;return loadSnap().then(function(sn){if(sn&&sn.bonds&&(sn.bonds.ofz||sn.bonds.corp)){fill(sn.bonds.ofz||[],sn.bonds.corp||[],sn.bonds.muni||[]);M.t.bonds='snap'}})})
-  .then(function(){BPR=null});
-  return BPR}
 function loadKBD(){
   return getJSON('https://iss.moex.com/iss/engines/stock/zcyc.json?iss.meta=off&iss.only=yearyields&yearyields.columns=tradedate,tradetime,period,value')
   .then(function(j){var d=j.yearyields.data;if(!d||!d.length)throw 0;var last={};d.forEach(function(r){last[r[2]]=r});
@@ -1427,7 +1412,6 @@ function vSummary(){
     h+='<div class="sect">'+fold('sx','Отраслевые индексы Мосбиржи',sx+'</div>')+'</div>';
   }
   var up=upcoming(3);if(up.length)h+='<div class="sect"><h2>Ближайшие события <a class="all" href="#markets/cal">весь календарь →</a></h2>'+up.map(evRow).join('')+'</div>';
-  h+='<div class="sect">'+fold('wk','Итоги недели: кто вырос и упал',vWeek())+'</div>';
   // порядок: разбор → цифры → новости → события → свёрнутые блоки
   return status('ru','Котировки Мосбиржи')+searchBox()+briefBlock()+h;
 }
@@ -1448,7 +1432,7 @@ function table(id,cols,rows,xp){
 view.addEventListener('click',function(e){
   var xr=e.target.closest('.dt.xp tr.xr');if(xr&&!e.target.closest('a')){var d=xr.nextElementSibling;if(d&&d.classList.contains('xd')){d.hidden=!d.hidden;xr.classList.toggle('open',!d.hidden)}return}
   var th=e.target.closest('.dt th');if(th){var id=th.closest('table').getAttribute('data-t'),k=th.getAttribute('data-k'),st=sortState[id]||{};
-    sortState[id]=st.k===k?{k:k,asc:!st.asc}:{k:k,asc:false};if(id==='bonds')drawBondTable();else drawMarkets(true);return}
+    sortState[id]=st.k===k?{k:k,asc:!st.asc}:{k:k,asc:false};drawMarkets(true);return}
   var rl=e.target.closest('[data-reload]');if(rl){rl.disabled=true;rl.textContent='Обновляю…';refresh()}
   var f=e.target.closest('[data-flt]');if(f){flt[f.getAttribute('data-g')]=f.getAttribute('data-flt');drawMarkets(true)}
 });
@@ -1482,7 +1466,7 @@ function vRU(){
     {k:0,t:'Сектор',f:function(r){return esc(r[0])}},{k:1,t:'Компаний',num:1,f:function(r){return r[1]}},
     {k:2,t:'P/E',num:1,f:function(r){return mult(r[2])}},{k:3,t:'P/B',num:1,f:function(r){return mult(r[3])}},{k:4,t:'EV/EBITDA',num:1,f:function(r){return r[4]==null?'—':mult(r[4])}}],S.ru_sect)+
     '<p class="note">'+esc(S.ru_sect_asof)+'. Медиана P/E рынка 7,0×, EV/EBITDA нефинансовых компаний 5,2×.</p></div>';
-  h+='<div class="sect">'+fold('rfx','Курсы валют (ЦБ)',vFX())+fold('rmac','Ставка, инфляция, кривая ОФЗ',vMacro())+'</div>';
+  h+='<div class="sect">'+fold('rmac','Ставка и инфляция',vMacro())+'</div>';
   return h+secNews('ru','Новости российского рынка',8);
 }
 view.addEventListener('click',function(e){if(e.target.closest('[data-ruall]')){RUALL=true;drawMarkets(true);return}var b=e.target.closest('[data-ruv]');if(b){RUV=b.getAttribute('data-ruv');drawMarkets(true)}var w=e.target.closest('[data-wreg]');if(w){WREG=w.getAttribute('data-wreg');drawMarkets(true)}});
@@ -1563,43 +1547,8 @@ function hvMove(svg,e){
 }
 document.addEventListener('pointermove',function(e){var sv=e.target.closest&&e.target.closest('svg.chart[data-hv]');if(sv)hvMove(sv,e);else if(HVT&&HVT.style.display==='block'){HVT.style.display='none';[].forEach.call(document.querySelectorAll('svg.chart .hvl,svg.chart .hvp'),function(n){n.remove()})}});
 document.addEventListener('pointerdown',function(e){var sv=e.target.closest&&e.target.closest('svg.chart[data-hv]');if(sv)hvMove(sv,e)});
-var BF={kind:'all',q:'',ymin:'',ymax:'',dmax:'',rub:true,lim:100};
-function bondRows(){
-  var a=(M.bonds[BF.kind]||[]).slice(),q=BF.q.toLowerCase(),ymin=parseFloat(String(BF.ymin).replace(',','.')),ymax=parseFloat(String(BF.ymax).replace(',','.')),dmax=parseFloat(String(BF.dmax).replace(',','.'));
-  a=a.filter(function(x){
-    if(q&&(x.n+' '+x.id).toLowerCase().indexOf(q)<0)return false;
-    if(BF.rub&&x.cur&&x.cur!=='SUR'&&x.cur!=='RUB')return false;
-    if(!isNaN(ymin)&&!(x.y>=ymin))return false;
-    if(!isNaN(ymax)&&!(x.y<=ymax))return false;
-    if(!isNaN(dmax)&&!(x.d!=null&&x.d<=dmax))return false;
-    return true});
-  a.forEach(function(x){var g=kbdAt(x.d);x.g=(x.y&&g!=null)?(x.y-g)*100:null});
-  return a;
-}
-function bondTable(){
-  var rows=bondRows(),st=sortState.bonds;
-  if(!st||st.k==null)sortState.bonds={k:'vol',asc:false};
-  var cols=[
-    {k:'n',t:'Выпуск',cls:'nm',f:function(x){return '<b>'+esc(x.n)+'</b><i>'+esc(x.id)+(x.lvl?' · ур. '+x.lvl:'')+(x.bd==='TQIR'?' · повышенный риск':'')+'</i>'}},
-    {k:'mat',t:'Погашение',f:function(x){return (x.mat&&x.mat!=='0000-00-00'?new Date(x.mat).toLocaleDateString('ru-RU'):'—')+(x.off&&x.off!=='0000-00-00'?'<br><small style="color:var(--faint)">оферта '+new Date(x.off).toLocaleDateString('ru-RU')+'</small>':'')}},
-    {k:'c',t:'Купон',num:1,f:function(x){return x.c?nf(x.c,2)+'%':'—'}},
-    {k:'p',t:'Цена, %',num:1,f:function(x){return x.p?nf(x.p,2):'—'}},
-    {k:'y',t:'Доходность',num:1,f:function(x){return x.y?'<b>'+nf(x.y,2)+'%</b>':'—'}},
-    {k:'d',t:'Дюрация, лет',num:1,f:function(x){return x.d!=null?nf(x.d,2):'—'}},
-    {k:'g',t:'Спред к КБД, б.п.',num:1,f:function(x){return x.g==null?'—':'<span class="'+(x.g>0?'':'down')+'">'+(x.g>0?'+':'')+nf(x.g,0)+'</span>'}},
-    {k:'vol',t:'Оборот, ₽',num:1,f:function(x){return x.vol?nf(x.vol/1e6,1)+' млн':'—'}}];
-  var total=rows.length,more=total>BF.lim;
-  var st2=sortState.bonds;rows=rows.slice().sort(function(a,b){var x=a[st2.k],y=b[st2.k];if(x==null||x==='')return 1;if(y==null||y==='')return -1;if(typeof x==='string')return st2.asc?x.localeCompare(y,'ru'):y.localeCompare(x,'ru');return st2.asc?x-y:y-x}).slice(0,BF.lim);
-  var saved=sortState.bonds;sortState.bonds={};var t=table('bonds',cols,rows);sortState.bonds=saved;
-  t=t.replace('<table class="dt" data-t="bonds">','<table class="dt" data-t="bonds" data-click="bond">').replace(/<th data-k="([^"]+)" class="([^"]*)">/g,function(m,k,c){return '<th data-k="'+k+'" class="'+c+(saved.k===k?' sorted'+(saved.asc?' asc':''):'')+'">'});
-  var ids=rows.map(function(x){return x.id});var i=0;t=t.replace(/<tr><td/g,function(){return '<tr data-bond="'+ids[i++]+'"><td'});
-  return '<p class="note" style="margin:10px 0 6px">Найдено: '+total+(more?' · показаны первые '+BF.lim:'')+'. Нажми на выпуск — он попадёт в калькулятор ниже.</p>'+t+(more?'<button type="button" class="chip" data-bmore style="margin-top:10px">Показать ещё</button>':'');
-}
-function drawBondTable(){var el=document.getElementById('b-table');if(el)el.innerHTML=M.bonds[BF.kind]?bondTable():(M.err.bonds?'<p class="empty">Мосбиржа сейчас недоступна.</p>':'<p class="empty">Загружаю облигации…</p>');var s=document.getElementById('b-stat');if(s)s.innerHTML=status('bonds','Котировки облигаций')}
 function vBonds(){
-  var h=vMine()+'<div id="pk-slot"></div><div id="bx-slot"></div>'+vScatter()+'<div id="bonds-root"><div class="grid2 sect"><div class="box" id="b-curve">'+kbdBox()+'</div>';
-  var kr=S.keyrate.map(function(r){var d=new Date(r[0]);return [d.getTime(),r[1],r[0]]});
-  h+='<div class="box"><h2 style="margin:0">Ключевая ставка ЦБ</h2>'+svgLine(kr,{label:'Ключевая ставка',step:1,xl:function(p,i){var d=new Date(p[0]);return (i%3===0||i===kr.length-1)?(d.getMonth()+1+'.'+String(d.getFullYear()).slice(2)):''},y0:12})+'<p class="note">Решения совета директоров ЦБ. Источник: cbr.ru.</p></div></div>';
+  var h=vMine()+'<div id="pk-slot"></div><div id="bx-slot"></div>'+vScatter()+'<div class="sect"><div class="box" id="b-curve">'+kbdBox()+'</div></div>';
   var ix=M.idx||{};if(ix.RGBI||ix.RUCBICP)h+='<div class="sect"><div class="tiles">'+(ix.RGBI?tileL('#markets/idx/RGBI','RGBI (гособлигации, цены)',nf(ix.RGBI.v,2),pct(ix.RGBI.ch)):'')+(ix.RUCBICP?tileL('#markets/idx/RUCBICP','Корпоративные облигации',nf(ix.RUCBICP.v,2),pct(ix.RUCBICP.ch)):'')+tile('ОФЗ 1 год',nf(kbdAt(1),2)+'%','КБД')+tile('ОФЗ 10 лет',nf(kbdAt(10),2)+'%','наклон 10л−1г: '+nf(kbdAt(10)-kbdAt(1),2)+' п.п.')+'</div></div>';
   h+='<div class="sect"><a class="hm-resume" href="fin2/index.html#screener"><small>Выпуски, доходности, рейтинги</small><b>Скринер облигаций и карточки выпусков → раздел «Облигации и акции»</b></a></div>';
   h+='<div class="sect">'+fold('plc','Размещения облигаций',vPlc())+'</div>';
@@ -1729,7 +1678,7 @@ function vRisk(){
    '<li>PD для ВДО без рейтинга нет; дефолты считаются независимыми; потеря при дефолте 80% — допущение. Прогноз — расчёт при указанных допущениях, а не предсказание: ставки и спреды могут вести себя иначе.</li></ul>'+
    '<ul class="rk-src">'+R.sources.map(function(x){return '<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0])+'</a></li>'}).join('')+'</ul>'+
    '<p class="note">Полные заметки со всеми найденными источниками: <a href="bonds10/A_defaults_by_rating.md">дефолты по рейтингам</a>, <a href="bonds10/B_yields_history.md">доходности и спреды</a>, <a href="bonds10/C_defaults_list.md">список дефолтов</a>, <a href="bonds10/D_benchmarks.md">индексы и фонды</a>.</p>')+'</div>';
-  return h+secNews('bonds','Новости об облигациях и ставках',6);
+  return h;
 }
 /* ---- «Минное поле»: эффективная доходность облигаций по рейтингу и сроку (живые данные раздела «Облигации и акции», fin2-data) ---- */
 var UNIQ={t:0,rows:null,upd:'',n:0,p:null},MZ={stat:'med'};
@@ -2223,7 +2172,7 @@ function bxLive(){
 
 /* ---- «Подбор облигаций»: фильтры по доходности, рейтингу, сроку, купону и ликвидности; клетка «минного поля» задаёт рейтинг и срок ---- */
 var PK_R=['AAA','AA','A','BBB','BB','B','CCC–D','NR'],PK_RN={'NR':'без рейтинга'},PK_LQ={'Высокая':3,'Средняя':2,'Низкая':1};
-var PK_DEF={q:'',ymin:'',ymax:'',t0:'',t1:'',rb:[],k:'fixed',lq:'0',noam:false,nooff:false,s:'y',asc:false,lim:30,cell:''};
+var PK_DEF={sec:'',q:'',ymin:'',ymax:'',t0:'',t1:'',rb:[],k:'fixed',lq:'0',noam:false,nooff:false,s:'y',asc:false,lim:30,cell:''};
 var PKS={drawn:0,af:null};
 var PK=(function(){try{var o=JSON.parse(localStorage.getItem('hub:pk')||'null');if(o&&typeof o==='object'){o.lim=30;return Object.assign({},PK_DEF,o)}}catch(e){}return Object.assign({},PK_DEF)})(),PKE=null;
 var PK_PRE=[['safe','Надёжные до 3 лет',{rb:['AAA','AA'],t0:'',t1:'3',k:'fixed',lq:'2',ymin:'',ymax:'',noam:false,nooff:false,s:'y'}],
@@ -2249,7 +2198,7 @@ function pkRows(){
     var y=r.k==='floater'?null:r.ytm;
     if(y!=null){if(ymin!=null&&y<ymin)return false;if(ymax!=null&&y>ymax)return false}
     if(lq&&(PK_LQ[r.liq]||0)<lq)return false;
-    if(PK.noam&&r.am)return false;if(PK.nooff&&r.o)return false;
+    if(PK.noam&&r.am)return false;if(PK.nooff&&r.o)return false;if(PK.sec&&r.sec!==PK.sec)return false;
     if(q&&bxNorm(r.n).indexOf(q)<0&&bxNorm(r.e).indexOf(q)<0&&bxNorm(r.i).indexOf(q)<0)return false;
     return true})}
 function pkSortV(r,k){return k==='y'?(r.k==='floater'?(r.fa!=null?100+r.fa:null):r.ytm):k==='gs'?r.gs:k==='t'?r.y:k==='rb'?-PK_R.indexOf(pkRbOf(r)):k==='c'?r.c:k==='v'?(r.vt||0):k==='p'?r.p:k==='d'?r.dur:null}
@@ -2260,7 +2209,7 @@ function pkBuild(){
   el.addEventListener('click',function(e){
     var t=e.target.closest('[data-pkr]');if(t){var v=t.getAttribute('data-pkr'),i=PK.rb.indexOf(v);if(v==='*')PK.rb=[];else if(i>=0)PK.rb.splice(i,1);else PK.rb.push(v);PK.cell='';PK.lim=30;pkSave();pkForm();pkDraw();return}
     var k=e.target.closest('[data-pkk]');if(k){PK.k=k.getAttribute('data-pkk');PK.lim=30;pkSave();pkForm();pkDraw();return}
-    var p=e.target.closest('[data-pkp]');if(p){var x=PK_PRE.filter(function(z){return z[0]===p.getAttribute('data-pkp')})[0];if(x){Object.assign(PK,x[2]);PK.cell='';PK.q='';PK.lim=30;pkSave();pkForm();pkDraw()}return}
+    var p=e.target.closest('[data-pkp]');if(p){var x=PK_PRE.filter(function(z){return z[0]===p.getAttribute('data-pkp')})[0];if(x){Object.assign(PK,x[2]);PK.cell='';PK.q='';PK.sec='';PK.lim=30;pkSave();pkForm();pkDraw()}return}
     var s=e.target.closest('[data-pks]');if(s){var key=s.getAttribute('data-pks');PK.asc=PK.s===key?!PK.asc:(key==='t'||key==='rb');PK.s=key;pkSave();pkDraw();return}
     if(e.target.closest('[data-pkx]')){Object.assign(PK,PK_DEF,{rb:[]});pkSave();pkForm();pkDraw();return}
     if(e.target.closest('[data-pkm]')){PK.lim+=30;pkDraw();return}
@@ -2276,6 +2225,7 @@ function pkForm(){
   '<div class="bf pk-f"><input data-pk="q" type="search" placeholder="Эмитент, выпуск или ISIN" value="'+esc(PK.q)+'" aria-label="Поиск по эмитенту, выпуску или ISIN">'+
   '<label>Доходность от, %<input data-pk="ymin" inputmode="decimal" value="'+esc(PK.ymin)+'"></label><label>до, %<input data-pk="ymax" inputmode="decimal" value="'+esc(PK.ymax)+'"></label>'+
   '<label>Срок от, лет<input data-pk="t0" inputmode="decimal" value="'+esc(PK.t0)+'"></label><label>до, лет<input data-pk="t1" inputmode="decimal" value="'+esc(PK.t1)+'"></label>'+
+  '<label>Отрасль<select data-pk="sec"><option value="">все</option>'+pkSecs().map(function(x){return '<option'+(PK.sec===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'+
   '<label>Ликвидность<select data-pk="lq">'+[['0','любая'],['2','средняя и высокая'],['3','только высокая']].map(function(x){return '<option value="'+x[0]+'"'+(PK.lq===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
   '<label class="ck"><input data-pk="noam" type="checkbox"'+(PK.noam?' checked':'')+'> без амортизации</label><label class="ck"><input data-pk="nooff" type="checkbox"'+(PK.nooff?' checked':'')+'> без оферты</label>'+
   '<button type="button" class="chip" data-pkx>Сбросить</button></div>'}
@@ -2291,7 +2241,7 @@ function pkDraw(){
   if(!a.length){out.innerHTML=h+'<p class="empty">Под такие условия выпусков нет. Ослабьте фильтры или нажмите «Сбросить».</p>';return}
   h+='<div class="tablewrap"><table class="rkt5 pk-t"><thead><tr>'+hd('rb','Выпуск',1)+hd('y','Доходность')+hd('gs','Спред к ОФЗ')+hd('c','Купон')+hd('p','Цена')+hd('t','Срок, лет')+hd('d','Дюрация')+hd('v','Оборот')+'<th></th></tr></thead><tbody>'+
   a.slice(0,PK.lim).map(function(r){var fl=r.k==='floater';
-    return '<tr><td><b>'+esc(r.n)+'</b><small>'+esc(r.e||'')+' · '+esc(r.ofz?'ОФЗ':(PK_RN[r.rb]||r.rb))+(r.o?' · оферта':'')+(r.am?' · амортизация':'')+'</small></td>'+
+    return '<tr><td><b>'+esc(r.n)+'</b><small>'+esc(r.e||'')+' · '+esc(r.ofz?'ОФЗ':(PK_RN[r.rb]||r.rb))+(r.sec&&!r.ofz?' · '+esc(r.sec):'')+(r.o?' · оферта':'')+(r.am?' · амортизация':'')+'</small></td>'+
     '<td><b>'+(fl?(r.fa!=null?(r.fi==='RUONIA'?'RUONIA ':'КС ')+bxSg(r.fa,2):'—'):nf(r.ytm,1)+'%')+'</b></td>'+
     '<td>'+(fl||r.gs==null?'—':(r.gs>0?'+':'')+nf(r.gs/100,1))+'</td>'+
     '<td>'+(r.c!=null?nf(r.c,2)+'%':'—')+'</td><td>'+(r.p!=null?nf(r.p,2):'—')+'</td>'+
@@ -2301,16 +2251,17 @@ function pkDraw(){
   if(a.length>PK.lim)h+='<p style="text-align:center;margin:10px 0 0"><button type="button" class="chip" data-pkm>Показать ещё (осталось '+nf(a.length-PK.lim,0)+')</button></p>';
   h+='<p class="note">Доходность — эффективная к погашению или к оферте (YTM, Yield to Maturity); для флоатера — надбавка к ключевой ставке (КС) или RUONIA. Спред к ОФЗ — насколько доходность выше кривой ОФЗ на том же сроке, в процентных пунктах. Цена — в % от номинала. Оборот — сделки за сегодня. «Анализ» сравнит выпуск с похожими и посчитает доход на вашу сумму.</p>';
   out.innerHTML=h}
+function pkSecs(){if(!BX.rows)return PK.sec?[PK.sec]:[];if(!PKS.secs){var c={};BX.rows.forEach(function(r){if(r.sec&&r.cur==='RUB')c[r.sec]=(c[r.sec]||0)+1});PKS.secs=Object.keys(c).sort(function(a,b){return c[b]-c[a]})}return PKS.secs}
 function pkMoney(v){return v>=1e9?nf(v/1e9,1)+' млрд':v>=1e6?nf(v/1e6,1)+' млн':v>=1e3?nf(v/1e3,0)+' тыс.':nf(v,0)}
 function pkPre(){PKS.af=null;var a=document.activeElement;if(PKE&&a&&PKE.contains(a)&&a.getAttribute('data-pk'))PKS.af={f:a.getAttribute('data-pk'),s:a.selectionStart}}
 function pkMount(){
   var s=document.getElementById('pk-slot');if(!s)return;if(!PKE)pkBuild();s.appendChild(PKE);
   if(PKS.af){var i=PKE.querySelector('[data-pk="'+PKS.af.f+'"]');if(i){i.focus();try{if(PKS.af.s!=null)i.setSelectionRange(PKS.af.s,PKS.af.s)}catch(e){}}PKS.af=null}
-  if(!BX.rows&&!BX.p){pkDraw();bxEnsure().then(function(){pkDraw();if(BX.rows)bxLive().then(function(){if(BX.live){pkDraw();var m=document.getElementById('mz-root');if(m&&cur==='bonds')drawMarkets(true)}})})}
+  if(!BX.rows&&!BX.p){pkDraw();bxEnsure().then(function(){pkForm();pkDraw();if(BX.rows)bxLive().then(function(){if(BX.live){pkDraw();var m=document.getElementById('mz-root');if(m&&cur==='bonds')drawMarkets(true)}})})}
   else if(!PKS.drawn){pkDraw()}
   PKS.drawn=1}
 function pkCell(rb,i){   // клик по клетке «минного поля»
-  var lo=i?MZ_T[i-1][0]:0,hi=MZ_T[i][0];
+  var lo=i?MZ_T[i-1][0]:0,hi=MZ_T[i][0];PK.sec='';
   PK.rb=[rb==='без рейтинга'?'NR':rb];PK.t0=lo?String(lo):'';PK.t1=hi<99?String(hi):'';PK.k='fixed';PK.ymin='';PK.ymax='';PK.q='';PK.lq='0';PK.noam=false;PK.nooff=false;PK.s='y';PK.asc=false;PK.lim=30;
   PK.cell=rb+' · '+MZ_T[i][1];pkSave();
   if(!PKE)pkBuild();pkForm();pkDraw();if(!BX.rows)bxEnsure().then(pkDraw);
@@ -2331,41 +2282,7 @@ function kbdBox(){var k=M.kbd||S.kbd;return '<h2 style="margin:0">Кривая �
     svgLine(k.pts,{label:'Кривая бескупонной доходности',dots:1,xl:function(p){return [1,3,5,10,20,30].indexOf(p[0])>=0?p[0]+' л':''},vl:function(p,i){return i===0||p[0]===10||i===k.pts.length-1}})+
     '<p class="note">'+(k.live?'Мосбиржа, '+esc(k.date)+' (живые данные)':'ЦБ РФ, '+esc(String(k.date).replace(/\s*\(снимок\)/,''))+' (снимок)')+'. По ней считается спред облигаций.</p>';
 }
-function vBonds2(){var h='';
-  var kr=S.keyrate.map(function(r){var d=new Date(r[0]);return [d.getTime(),r[1],r[0]]});
-  h+='<div class="box"><h2 style="margin:0">Ключевая ставка ЦБ</h2>'+svgLine(kr,{label:'Ключевая ставка',step:1,xl:function(p,i){var d=new Date(p[0]);return (i%3===0||i===kr.length-1)?(d.getMonth()+1+'.'+String(d.getFullYear()).slice(2)):''},y0:12})+
-    '<p class="note">С 21% (начало 2025) до 14% (с 27.07.2026). Следующее заседание 23.10.2026.</p></div></div>';
-  h+='<div class="sect"><h2>Скринер облигаций</h2><div id="b-stat">'+status('bonds','Котировки облигаций')+'</div>'+
-    '<nav class="sub" style="margin-top:8px">'+[['all','Все'],['ofz','ОФЗ'],['corp','Корпоративные'],['muni','Региональные и муниципальные']].map(function(x){return '<button type="button" class="chip'+(BF.kind===x[0]?' on':'')+'" data-bk="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</nav>'+
-    '<div class="bf"><input data-bf="q" type="search" placeholder="Название или код" value="'+esc(BF.q)+'"><label>Доходность от<input data-bf="ymin" inputmode="decimal" placeholder="%" value="'+esc(BF.ymin)+'"></label><label>до<input data-bf="ymax" inputmode="decimal" placeholder="%" value="'+esc(BF.ymax)+'"></label><label>Дюрация до<input data-bf="dmax" inputmode="decimal" placeholder="лет" value="'+esc(BF.dmax)+'"></label><label class="ck"><input data-bf="rub" type="checkbox"'+(BF.rub?' checked':'')+'> только в рублях</label></div>'+
-    '<div id="b-table"></div><p class="note">Мосбиржа, задержка ~15 мин. Доходность эффективная к погашению (или к оферте, если она есть) по последней сделке или средневзвешенной цене прошлого дня. Спред к КБД (G-spread) = доходность − кривая ОФЗ на сроке, равном дюрации; ориентир кредитного риска. Очень высокая доходность обычно означает высокий риск дефолта. Кредитные рейтинги (АКРА, Эксперт РА, НКР) в открытом API биржи не публикуются. Налоги не учтены.</p></div>';
-  h+='<div class="sect"><h2>Калькулятор облигации</h2><div class="box calc"><div class="bf">'+
-    '<label>Номинал<input data-bc="fv" inputmode="decimal" value="'+BC.fv+'"></label><label>Купон, % год.<input data-bc="c" inputmode="decimal" value="'+BC.c+'"></label><label>Выплат в год<input data-bc="m" inputmode="numeric" value="'+BC.m+'"></label><label>Лет до погашения<input data-bc="n" inputmode="decimal" value="'+BC.n+'"></label><label>Цена, % номинала<input data-bc="p" inputmode="decimal" value="'+BC.p+'"></label></div><div id="bc-out">'+bondCalc()+'</div></div></div></div>';
-  return h;
-}
-var BC={fv:1000,c:12,m:2,n:5,p:92,name:''};
-function bondCalc(){
-  var fv=+String(BC.fv).replace(',','.'),c=+String(BC.c).replace(',','.')/100,m=Math.max(1,Math.round(+BC.m)),n=+String(BC.n).replace(',','.'),p=+String(BC.p).replace(',','.')/100*fv;
-  if(!(fv>0&&c>=0&&n>0&&p>0))return '<p class="note">Заполни поля.</p>';
-  var N=Math.max(1,Math.round(n*m)),cp=fv*c/m;
-  function price(r){var s=0;for(var t=1;t<=N;t++)s+=cp/Math.pow(1+r,t);return s+fv/Math.pow(1+r,N)}
-  var lo=-0.99,hi=5;for(var i=0;i<200;i++){var mid=(lo+hi)/2;if(price(mid)>p)lo=mid;else hi=mid}
-  var r=(lo+hi)/2,ytm=Math.pow(1+r,m)-1,nom=r*m;
-  var dm=0;for(var t=1;t<=N;t++)dm+=t/m*cp/Math.pow(1+r,t);dm+=N/m*fv/Math.pow(1+r,N);dm/=p;
-  var md=dm/(1+r),dp=(price(Math.pow(1+ytm+0.01,1/m)-1)/p-1)*100;
-  var g=kbdAt(dm);
-  return '<div class="tiles" style="margin-top:12px">'+
-    tile('Доходность к погашению',nf(ytm*100,2)+'%','эффективная годовая · номинальная '+nf(nom*100,2)+'%')+
-    tile('Текущая доходность',nf(c*fv/p*100,2)+'%','купон / цена')+
-    tile('Дюрация Маколея',nf(dm,2)+' лет','модифицированная '+nf(md,2))+
-    tile('Если ставки +1 п.п.',nf(dp,2)+'%','изменение цены')+
-    (g!=null?tile('Спред к КБД',(ytm*100-g>0?'+':'')+nf((ytm*100-g)*100,0)+' б.п.','КБД на '+nf(dm,1)+' г.: '+nf(g,2)+'%'):'')+
-    '</div>'+(BC.name?'<p class="note">Выпуск: '+esc(BC.name)+' (срок округлён до целого числа купонных периодов, НКД не учтён).</p>':'<p class="note">Срок округляется до целого числа купонных периодов; НКД не учитывается.</p>');
-}
 view.addEventListener('input',function(e){
-  var f=e.target.getAttribute('data-bf'),c=e.target.getAttribute('data-bc');
-  if(f){BF[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;BF.lim=100;drawBondTable()}
-  if(c){BC[c]=e.target.value;BC.name='';var o=document.getElementById('bc-out');if(o)o.innerHTML=bondCalc()}
   var rk=e.target.getAttribute('data-rk');if(rk){RK[rk]=e.target.value;var ro=document.getElementById('rk-out');if(ro)ro.innerHTML=rkCalc()}
 });
 view.addEventListener('click',function(e){
@@ -2382,14 +2299,6 @@ view.addEventListener('change',function(e){
   var rs=e.target.getAttribute('data-rks');if(rs){RKS[rs]=rs==='lgd'?+e.target.value:e.target.value;drawMarkets(true);return}
   if(e.target.getAttribute('data-rkp')==null)return;var x=S.risk&&S.risk.snaps[+e.target.value];if(!x||e.target.value==='')return;
   RK.yo=x.ofz;RK.s=x.s;RK.pd=x.pd;RK.lgd=80;document.querySelectorAll('[data-rk]').forEach(function(i){i.value=RK[i.getAttribute('data-rk')]});document.getElementById('rk-out').innerHTML=rkCalc()});
-view.addEventListener('click',function(e){
-  var k=e.target.closest('[data-bk]');if(k){BF.kind=k.getAttribute('data-bk');BF.lim=100;drawMarkets(true);if(!M.bonds[BF.kind])loadBonds().then(drawBondTable);return}
-  if(e.target.closest('[data-bmore]')){BF.lim+=100;drawBondTable();return}
-  var tr=e.target.closest('tr[data-bond]');if(tr){var id=tr.getAttribute('data-bond'),x=(M.bonds[BF.kind]||[]).filter(function(b){return b.id===id})[0];if(!x)return;
-    var end=(x.off&&x.off!=='0000-00-00')?x.off:x.mat,yrs=end?(new Date(end)-new Date())/31557600000:null;
-    BC={fv:x.fv||1000,c:x.c||0,m:x.per?Math.max(1,Math.round(365/x.per)):2,n:yrs?Math.max(0.1,+yrs.toFixed(2)):BC.n,p:x.p||100,name:x.n+' ('+x.id+')'};
-    var root=document.getElementById('bonds-root');if(root){document.querySelectorAll('[data-bc]').forEach(function(i){i.value=BC[i.getAttribute('data-bc')]});document.getElementById('bc-out').innerHTML=bondCalc();document.querySelector('.calc').scrollIntoView({behavior:'smooth',block:'center'})}}
-});
 function vFX(){
   var j=M.fx,h=status('fx','Курсы ЦБ');
   if(!j){h+='<div class="tiles" style="margin-top:12px">'+stTiles(S.macro.fx)+'</div>';return h+secNews('fx','Новости о валютах',8)}
@@ -2568,42 +2477,16 @@ function briefBlock(){
   var h='<div class="sect brief"><h2>Коротко: что на рынке <small class="mut">разбор на '+esc(B.asof||'')+'</small></h2>'+nav+(sel!==cur?'<p class="note">Архивный разбор: цифры и оценки на тот день, не на сегодня.</p>':'')+'<div class="pitch">'+B.pitch.map(function(t,i){return '<p'+(i>=2?' class="pm"':'')+'>'+esc(t)+'</p>'}).join('')+(B.pitch.length>2?'<button type="button" class="chip pmb" data-pm>Читать дальше</button>':'')+'</div>';
   if(B.themes&&B.themes.length)h+=fold('bth'+(sel===cur?'':'a'),'Темы дня: '+B.themes.length,'<div class="themes">'+B.themes.map(function(t){return '<details class="btm"><summary><span class="tag">'+esc(t.tag||'')+'</span><b>'+esc(t.title)+'</b></summary><p>'+esc(t.lead||'')+'</p>'+((t.facts||[]).length?'<ul>'+t.facts.map(function(f){return '<li>'+esc(f)+'</li>'}).join('')+'</ul>':'')+'</details>'}).join('')+'</div>');
   return h+'</div>'}
-function vWeek(){
-  var D=XD.dig,sn=M.snap,h='<div>';
-  if(D===undefined)return h+'<p class="empty">Загружаю…</p></div>';
-  var lst=function(g){var a=D&&D[g]&&D[g].length?D[g]:null;if(a)return a;if(!sn)return [];
-    if(g==='ru')return Object.keys(sn.ru||{}).filter(function(k){return sn.ru[k].ch!=null}).map(function(k){return {k:k,p:sn.ru[k].p,c:sn.ru[k].ch}});
-    if(g==='us')return Object.keys(sn.us||{}).filter(function(k){return sn.us[k].ch!=null}).map(function(k){return {k:k,p:sn.us[k].p,c:sn.us[k].ch}});
-    if(g==='idx')return Object.keys(sn.idx||{}).map(function(k){return {k:k,p:sn.idx[k].v,c:sn.idx[k].ch}});
-    if(g==='cr')return (sn.crypto||[]).filter(function(x){return x.c24!=null}).map(function(x){return {k:x.s,p:x.p,c:x.c24}});return []};
-  var hasW=D&&D.base&&D.days>=1,per=hasW?'за '+plural(D.days,['день','дня','дней'])+' (с '+new Date(D.base+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+')':'за последний день';
-  h+='<p class="note" style="margin-top:0">Изменение цен '+per+'.'+(hasW&&D.days<6?' Полная недельная история накапливается — каждый день добавляется снимок цен.':!hasW?' Недельная история только начала накапливаться — пока показано движение за день.':'')+'</p>';
-  var nm=function(k){return (D&&D.names&&D.names[k])||rname(k)};
-  var top=function(g,title,link,n){var a=lst(g).slice().sort(function(x,y){return y.c-x.c});if(!a.length)return '';var up=a.slice(0,n),dn=a.slice(-n).reverse();
-    return '<h3 class="evm">'+title+'</h3><div class="wk2"><div><p class="wkh up">Растут</p>'+up.map(function(x){return '<a class="wkr" href="'+link(x.k)+'"'+tipA(rowTip(x,g,nm))+'><span>'+esc(nm(x.k))+'</span>'+pct(x.c,1)+'</a>'}).join('')+'</div><div><p class="wkh down">Падают</p>'+dn.map(function(x){return '<a class="wkr" href="'+link(x.k)+'"'+tipA(rowTip(x,g,nm))+'><span>'+esc(nm(x.k))+'</span>'+pct(x.c,1)+'</a>'}).join('')+'</div></div>'};
-  var rowTip=function(x,g,nm){var sc='';try{if(g==='ru'){var sc0=ruSec(x.k);sc=sc0?' · '+sc0:''}}catch(e){}return nm(x.k)+' ('+x.k+')'+sc+': '+(x.c>0?'+':'')+nf(x.c,1)+'% за период, цена '+nf(x.p,x.p<10?3:2)+(g==='ru'?' ₽':g==='us'?' $':' $')};
-  var IXO=['IMOEX','MOEXBC','MCFTR','RGBI','RUCBICP','MOEXBMI','RTSI','MOEXOG','MOEXFN','MOEXMM','MOEXIT'];
-  var ix=lst('idx').filter(function(x){return IXO.indexOf(x.k)>=0}).sort(function(a,b){return IXO.indexOf(a.k)-IXO.indexOf(b.k)});
-  if(ix.length)h+='<h3 class="evm">Индексы России</h3><div class="tiles">'+ix.map(function(x){return tileT(esc(nm(x.k)),nf(x.p,x.p<1000?2:0),pct(x.c,1)+'',WTIP[x.k])}).join('')+'</div>';
-  var fx=D&&D.fx&&D.fx.length?D.fx.slice().sort(function(a,b){return ['USD','EUR','CNY'].indexOf(a.k)-['USD','EUR','CNY'].indexOf(b.k)}):[];if(fx.length)h+='<h3 class="evm">Курсы ЦБ к рублю</h3><div class="tiles">'+fx.map(function(x){return tileT(x.k+'/RUB',nf(x.p,2),pct(x.c,1),WTIP[x.k])}).join('')+'</div>';
-  h+=top('ru','Акции РФ',function(k){return '#markets/ru/'+k},5)+top('us','Акции США',function(k){return '#markets/us/'+k},5)+top('cr','Крипта',function(k){return '#markets/crypto/'+k},4);
-  if(D&&D.news&&D.news.length)h+='<h3 class="evm">Главные новости недели</h3>'+D.news.map(function(x){return '<a class="wkn" href="#markets/news/'+x.id+'"><b>'+esc(x.t)+'</b>'+(x.x?'<p>'+esc(x.x)+'</p>':'')+'<small>'+esc(x.s||'')+(x.cl>1?' · '+x.cl+' изд.':'')+'</small></a>'}).join('');
-  if(D&&D.events&&D.events.length)h+='<h3 class="evm">События в ближайшие 10 дней</h3>'+D.events.map(evRow).join('');
-  if(D&&D.divs&&D.divs.length)h+='<h3 class="evm">Дивиденды: отсечки в ближайшие 3 недели</h3>'+mini(['Компания','Закрытие реестра','Дивиденд'],D.divs.map(function(x){return ['<a href="#markets/ru/'+x.t+'">'+esc(nm(x.t))+'</a>',new Date(x.d+'T00:00:00').toLocaleDateString('ru-RU'),nf(x.v,2)+' ₽']}));
-  if(!D)h+='<p class="empty">Файл сводки появится после ближайшего автообновления; пока видны данные за день.</p>';
-  return h+'<p class="note">Сводка собирается автоматически из котировок, новостей сайта и календаря. Это не рекомендации, только описание движения цен.</p></div>'}
 
 /* макро России */
 function vMacro(){
   var kr=S.keyrate,last=kr[kr.length-1],key=last[1],infS=(S.macro.ru.filter(function(r){return /Инфляция/.test(r[0])})[0]||[])[1]||'',inf=parseFloat(String(infS).replace(',','.')),j=M.fx,ix=M.idx||{},up=upcoming(60).filter(function(e){return e[1]==='ru'}).slice(0,5);
-  var h=status('fx','Курсы ЦБ')+'<div class="sect"><div class="tiles">'+tile('Ключевая ставка',nf(key,2)+'%','решение ЦБ от '+new Date(last[0]+'T12:00:00').toLocaleDateString('ru-RU'))+tile('Инфляция',esc(infS||'—'),esc(((S.macro.ru.filter(function(r){return /Инфляция/.test(r[0])})[0]||[])[2])||'Росстат'))+(isNaN(inf)?'':tile('Реальная ставка',nf(key-inf,2)+' п.п.','ключевая − инфляция'))+
+  var h='<div class="sect"><div class="tiles">'+tile('Ключевая ставка',nf(key,2)+'%','решение ЦБ от '+new Date(last[0]+'T12:00:00').toLocaleDateString('ru-RU'))+tile('Инфляция',esc(infS||'—'),esc(((S.macro.ru.filter(function(r){return /Инфляция/.test(r[0])})[0]||[])[2])||'Росстат'))+(isNaN(inf)?'':tile('Реальная ставка',nf(key-inf,2)+' п.п.','ключевая − инфляция'))+
     tile('ОФЗ 1 год',nf(kbdAt(1),2)+'%','КБД'+((M.kbd&&M.kbd.date)?' · '+esc(M.kbd.date):''))+tile('ОФЗ 10 лет',nf(kbdAt(10),2)+'%','КБД · наклон 10л−1г: '+nf(kbdAt(10)-kbdAt(1),2)+' п.п.');
-  if(j&&j.Valute)['USD','EUR','CNY'].forEach(function(c){var v=j.Valute[c];if(v)h+=tile(c+'/RUB',nf(v.Value/v.Nominal,2),pct((v.Value/v.Previous-1)*100,2)+' к прошлому дню')});
-  if(ix.IMOEX)h+=tile('Индекс Мосбиржи',nf(ix.IMOEX.v,0),pct(ix.IMOEX.ch,2));if(ix.RGBI)h+=tile('RGBI (гособлигации)',nf(ix.RGBI.v,2),pct(ix.RGBI.ch,2));
   h+='</div></div>';
   var pts=kr.map(function(r){var d=new Date(r[0]);return [d.getTime(),r[1],r[0]]});
   h+='<div class="sect"><div class="box"><h2 style="margin:0">Ключевая ставка ЦБ</h2>'+svgLine(pts,{label:'Ключевая ставка',step:1,xl:function(p,i){var d=new Date(p[0]);return (i%3===0||i===pts.length-1)?(d.getMonth()+1+'.'+String(d.getFullYear()).slice(2)):''},y0:12})+'<p class="note">Решения совета директоров ЦБ: ставка не менялась между датами. Источник: cbr.ru.</p></div></div>';
-  h+='<div class="sect"><div class="box">'+kbdBox()+'</div></div>';
+  h+='<p class="note">Кривая ОФЗ, доходности облигаций по рейтингам и подбор выпусков — во вкладке <a href="#markets/bonds">«Облигации»</a>. Курсы валют — во вкладке <a href="#markets/fx">«Валюты»</a>.</p>';
   if(up.length)h+='<div class="sect"><h2>Ближайшие события</h2>'+up.map(evRow).join('')+'<p class="note"><a href="#markets/cal">Весь календарь →</a></p></div>';
   return h+'<div class="sect"><p class="note">Инфляция и ставка — статические данные сайта на дату выше (обновляются вручную после публикации), курсы, индексы и кривая ОФЗ — живые с ЦБ и Мосбиржи. Нефть Brent пока не подключена: у открытых источников нет стабильного бесплатного API.</p></div>'}
 
@@ -2630,7 +2513,7 @@ function vCal(){
   near.forEach(function(e){var mm=new Date(e[0]+'T00:00:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'});if(mm!==m){m=mm;h+='<h3 class="evm">'+mm+'</h3>'}h+=evRow(e)});
   far.forEach(function(e){var mm=new Date(e[0]+'T00:00:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'});if(mm!==m2){m2=mm;hf+='<h3 class="evm">'+mm+'</h3>'}hf+=evRow(e)});
   if(far.length)h+=fold('cfar','Дальше: ещё '+far.length+' дат',hf);
-  h+='</div><div class="sect">'+fold('cdv','Дивиденды российских компаний',vDivs())+fold('cev','Что двигало рынок за год: события компаний',vEvents())+'</div>';
+  h+='</div><div class="sect">'+fold('cdv','Дивиденды российских компаний',vDivs())+'</div>';
   return h;
 }
 
