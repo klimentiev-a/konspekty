@@ -2131,6 +2131,43 @@ function bxCalc(){
    bxTable(['Год','Тратить: купоны на руки','Вкладывать: сумма на счёте'],[rows]);
   nt.textContent='Все суммы после налога 13%. '+(r.am?'У выпуска амортизация: номинал возвращают частями, купоны со временем уменьшаются, реальные цифры будут ниже. ':'')+'Считаем, что купон '+nf(r.c,2)+'% не меняется до '+(r.b==='offer'?'оферты и облигацию по оферте выкупят по номиналу':'погашения')+'. Вариант «вкладывать обратно» — по доходности к '+endW+', комиссии брокера не учтены.'}
 
+/* ---- «Динамика за год» в анализе выпуска: цена, доходность, G-спред (фикс) или Simple Margin (флоатер). Идея и формулы — из BondDash Лёхи:
+   G-спред = доходность закрытия − КБД Мосбиржи на ту же дату на сроке, равном дюрации; Simple Margin = надбавка + (100 − цена) / лет до оферты или погашения ---- */
+var BXD={c:{},zc:null};
+function bxZcLoad(){if(BXD.zc)return BXD.zc;try{BXD.zc=JSON.parse(localStorage.getItem('hub:zc')||'{}')||{}}catch(e){BXD.zc={}}return BXD.zc}
+function bxZcSave(){try{var z=BXD.zc,k=Object.keys(z).sort();if(k.length>400)k.slice(0,k.length-400).forEach(function(x){delete z[x]});localStorage.setItem('hub:zc',JSON.stringify(z))}catch(e){}}
+function bxZcAt(pts,t){if(!pts||!pts.length)return null;if(t<=pts[0][0])return pts[0][1];for(var i=1;i<pts.length;i++)if(t<=pts[i][0]){var a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return pts[pts.length-1][1]}
+function bxZcGet(d){var z=bxZcLoad();if(z[d])return Promise.resolve(z[d]);
+  return getJSON('https://iss.moex.com/iss/engines/stock/zcyc.json?iss.meta=off&iss.only=yearyields&date='+d,15000).then(function(j){var b=j.yearyields;if(!b||!b.data.length)return null;
+    var ip=b.columns.indexOf('period'),iv=b.columns.indexOf('value'),p=b.data.map(function(x){return [+x[ip],+x[iv]]}).filter(function(x){return isFinite(x[0])&&isFinite(x[1])}).sort(function(a,b){return a[0]-b[0]});
+    if(p.length){z[d]=p}return p}).catch(function(){return null})}
+function bxHist(sec){var from=new Date(Date.now()-372*864e5).toISOString().slice(0,10),all=[];
+  function page(st){return getJSON('https://iss.moex.com/iss/history/engines/stock/markets/bonds/securities/'+encodeURIComponent(sec)+'.json?iss.meta=off&history.columns=TRADEDATE,BOARDID,CLOSE,YIELDCLOSE,DURATION,VALUE&from='+from+'&start='+st,15000).then(function(j){var b=j.history,c=b.columns;
+    b.data.forEach(function(x){all.push({d:x[c.indexOf('TRADEDATE')],b:x[c.indexOf('BOARDID')],p:x[c.indexOf('CLOSE')],y:x[c.indexOf('YIELDCLOSE')],du:x[c.indexOf('DURATION')],v:x[c.indexOf('VALUE')]||0})});
+    return b.data.length>=100&&st<1500?page(st+100):all})}
+  return page(0).then(function(L){var bv={};L.forEach(function(x){bv[x.b]=(bv[x.b]||0)+x.v});var bb=Object.keys(bv).sort(function(a,b){return bv[b]-bv[a]})[0];
+    return L.filter(function(x){return x.b===bb&&x.p>0}).sort(function(a,b){return a.d<b.d?-1:1})})}
+function bxDyn(r){
+  var el=document.getElementById('bx-dyn');if(!el)return;var fl=r.k==='floater',sec=r.s||r.i;
+  var draw=function(D){if(BX.cur!==r)return;var el=document.getElementById('bx-dyn');if(!el)return;
+    if(!D||!D.L.length){el.innerHTML='<p class="note">Историю торгов с Мосбиржи загрузить не удалось (биржа недоступна или по выпуску не было сделок).</p>';return}
+    var t=function(x){return new Date(x.d+'T12:00:00').getTime()},xl=function(p,i,n,pts){var d=new Date(p[0]),pr=i?new Date(pts[i-1][0]):null,f=function(z){return (z.getMonth()+1)+'.'+String(z.getFullYear()).slice(2)};if(i===n-1)return f(d);if(i===0)return '';return d.getMonth()%3===0&&pr&&pr.getMonth()!==d.getMonth()&&i<n-8?f(d):''};
+    var mk=function(pts,lab,u){if(pts.length<3)return '';var n=pts.length;return '<div class="box">'+'<h3 class="bx-s" style="margin-top:0">'+lab+'</h3>'+svgLine(pts,{label:lab,u:u,xl:function(p,i){return xl(p,i,n,pts)}})+'</div>'};
+    var P=D.L.map(function(x){return [t(x),x.p,x.d]}),Y=D.L.filter(function(x){return x.y>0&&x.y<200}).map(function(x){return [t(x),x.y,x.d]});
+    var S=D.S.map(function(x){return [new Date(x[0]+'T12:00:00').getTime(),x[1],x[0]]});
+    var last=S.length?S[S.length-1][1]:null,first=S.length?S[0][1]:null,mn=S.length?Math.min.apply(0,S.map(function(x){return x[1]})):null,mx2=S.length?Math.max.apply(0,S.map(function(x){return x[1]})):null;
+    el.innerHTML='<div class="grid2">'+mk(P,'Цена, % от номинала','')+(fl?'':mk(Y,'Доходность к погашению или оферте','%'))+mk(S,fl?'Simple Margin, б.п. (базисные пункты)':'G-спред к кривой ОФЗ, б.п. (базисные пункты)','')+'</div>'+
+    (S.length?'<p class="note">'+(fl?'Simple Margin':'G-спред')+' сейчас '+nf(last,0)+' б.п., год назад '+nf(first,0)+' б.п.; за год от '+nf(mn,0)+' до '+nf(mx2,0)+' б.п. '+(last>first+30?'Спред расширился: бумага подешевела относительно ':last<first-30?'Спред сузился: бумага подорожала относительно ':'Спред почти не изменился относительно ')+(fl?'ставки.':'ОФЗ.')+' 100 б.п. = 1 п.п.'+(fl?' Simple Margin = надбавка к ставке + (100 − цена) / лет до оферты или погашения: учитывает, что бумагу покупают дешевле или дороже номинала.':' G-спред = доходность выпуска − доходность ОФЗ по кривой бескупонной доходности (КБД) Мосбиржи на ту же дату и срок, равный дюрации. Точки — раз в неделю.')+'</p>':'')+
+    '<p class="note">Источник — история торгов Мосбиржи, основной режим, закрытие дня.</p>'};
+  if(BXD.c[r.i]){draw(BXD.c[r.i]);return}
+  el.innerHTML='<p class="note">Загружаю историю торгов с Мосбиржи…</p>';
+  bxHist(sec).then(function(L){
+    if(fl){var end=r.o||r.m;var S=L.filter(function(x,i){return i%3===0||i===L.length-1}).map(function(x){var T=end?(new Date(end)-new Date(x.d))/31557600000:null;return T>0.05&&r.fa!=null?[x.d,Math.round((r.fa+(100-x.p)/T)*100)]:null}).filter(Boolean);return {L:L,S:S}}
+    var W=L.filter(function(x,i){return x.y>0&&x.du>0&&(i%5===0||i===L.length-1)});
+    var q=W.slice(),out=[];function next(){var x=q.shift();if(!x)return Promise.resolve();return bxZcGet(x.d).then(function(p){var k=bxZcAt(p,x.du/365);if(k!=null)out.push([x.d,Math.round((x.y-k)*100)])}).then(next)}
+    return Promise.all([next(),next(),next(),next()]).then(function(){bxZcSave();out.sort(function(a,b){return a[0]<b[0]?-1:1});return {L:L,S:out}})})
+  .then(function(D){BXD.c[r.i]=D;draw(D)},function(){draw(null)})}
+
 function bxShow(r){
   BX.cur=r;BX.isin=r.i;var o=document.getElementById('bx-out');if(!o)return;
   try{history.replaceState(null,'','#markets/bonds/'+r.i)}catch(e){}
@@ -2147,10 +2184,11 @@ function bxShow(r){
   h+='<div class="bx-sh"><h3 class="bx-s">'+(isF?'Срок и надбавка':'Дюрация и доходность')+'</h3><div class="bx-seg"><button type="button" class="chip'+(BX.mode==='g'?' on':'')+'" data-bx-m="g">'+(g0==='ОФЗ'?'ОФЗ':g0==='NR'?'Без рейтинга':'Рейтинг '+g0)+'</button><button type="button" class="chip'+(BX.mode==='all'?' on':'')+'" data-bx-m="all">Весь рынок</button></div></div>'+
      '<div class="bx-chart" id="bx-chart"></div><div class="bx-leg" id="bx-leg"></div><div class="bx-pick" id="bx-pick"><span>Наведите курсор на точку или нажмите на неё.</span></div>';
   if(!isF)h+='<h3 class="bx-s">Сколько заработаете</h3><div class="fxcv"><input id="bx-amt" inputmode="numeric" value="'+BX.amt.toLocaleString('ru-RU')+'" aria-label="Сумма вложений, рублей"><span class="bx-lab">₽</span>'+[50000,100000,500000,1000000].map(function(v){return '<button type="button" class="chip sm" data-bx-a="'+v+'">'+v.toLocaleString('ru-RU')+'</button>'}).join('')+'</div><div id="bx-cres"></div><p class="note" id="bx-cnote"></p>';
+  h+='<h3 class="bx-s">Динамика за год</h3><div id="bx-dyn"></div>';
   h+=bxSimilar(r,peers,med,isF)+bxIssuer(r)+'<details class="bx-fold"><summary>Данные выпуска</summary>'+bxFacts(r)+'</details>'+
    '<details class="bx-fold"><summary>Как считается сравнение</summary><p class="note">База — облигации Московской биржи на дату среза. Группа: рублёвые выпуски того же рейтинга (ОФЗ — отдельно) и срока до оферты или погашения: до 3 месяцев, 3–6, 6–12 месяцев, 1–2, 2–3 года, больше 3 лет. Выпуски с фиксированным купоном и флоатеры считаются раздельно. Валютные, структурные, дисконтные, с неактуальной ценой и с доходностью выше 60% в группы не входят.</p><p class="note">Медиана — середина группы: половина выпусков выше, половина ниже. Сам выпуск тоже входит в группу, поэтому в маленьких группах медиана немного смещена к нему. «На уровне рынка» — отклонение до ±1 п.п. (процентный пункт) у фиксированного купона и до ±0,3 п.п. у флоатера. Если в группе меньше 5 выпусков, сравнение ненадёжно. Спред к ОФЗ (облигациям федерального займа) — доплата к доходности государственных облигаций того же срока. Дюрация (Duration) — средний срок возврата денег с учётом купонов: чем она больше, тем сильнее цена реагирует на изменение ставок. Не инвестиционная рекомендация: высокая доходность обычно означает высокий риск.</p></details>';
   o.innerHTML=h+'</div>';
-  bxDraw();if(!isF)bxCalc()}
+  bxDraw();if(!isF)bxCalc();bxDyn(r)}
 
 /* ---- живые цены Мосбиржи поверх снимка universe.json: доходность, цена, дюрация, оборот (браузер ходит на ISS напрямую) ---- */
 function bxIndex(){var G={};
@@ -2334,6 +2372,8 @@ function pfDraw(){
   var P=pfCalc();if(!P||!P.H.length){out.innerHTML='<p class="empty">Ни одной бумаги не нашли в базе Мосбиржи. Проверьте ISIN.</p>';return}
   pfCfLoad(P);
   var h='<div class="tiles">'+tile('Стоимость',nf(P.tot,0)+' ₽','по ценам Мосбиржи с НКД (накопленным купонным доходом)')+tile('Доходность к погашению',P.ytm!=null?nf(P.ytm,2)+'%':'—','средневзвешенная, без флоатеров')+tile('Дюрация',P.dur!=null?nf(P.dur,2)+' г.':'—','средневзвешенная: чувствительность к ставкам')+tile('Купоны за год',nf(P.inc,0)+' ₽',P.cy!=null?'текущая доходность '+nf(P.cy,1)+'% (до налога 13%)':'')+tile('Бумаг',String(P.H.length),P.miss.length?'не нашли: '+P.miss.length:'все найдены')+'</div>';
+  var md=0;P.H.forEach(function(x){var r=x.r;if(!x.w)return;var m=r.k==='floater'?0.1:r.dur!=null?r.dur/(1+(r.ytm||0)/100):null;if(m!=null)md+=m*x.w});
+  h+='<h3 class="evm">Если ставки изменятся</h3><div class="tablewrap"><table class="rkt5"><thead><tr><th style="text-align:left">Доходности на рынке</th><th>Изменение стоимости</th><th>Стоимость портфеля</th></tr></thead><tbody>'+[-2,-1,1,2].map(function(dy){var ch=-md*dy/100*P.tot;return '<tr><td>'+(dy>0?'вырастут на ':'снизятся на ')+Math.abs(dy)+' п.п.</td><td><span class="'+(ch>=0?'up':'down')+'">'+(ch>=0?'+':'−')+nf(Math.abs(ch),0)+' ₽</span></td><td>'+nf(P.tot+ch,0)+' ₽</td></tr>'}).join('')+'</tbody></table></div><p class="note">Оценка через модифицированную дюрацию портфеля ('+nf(md,2)+'): цена меняется примерно на дюрацию × изменение доходности. Флоатеры почти не реагируют на ставку. Для больших изменений ошибка растёт (выпуклость не учтена).</p>';
   if(P.miss.length)h+='<p class="note">Нет в базе: '+P.miss.map(esc).join(', ')+'.</p>';
   var al=pfAlerts(P);if(al.length)h+='<div class="pf-al"><b>Обратить внимание</b><ul>'+al.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
   h+='<div class="pf-gs">'+pfBars('Тип купона',pfGroup(P.H,pfKind))+pfBars('Валюта',pfGroup(P.H,function(r){return r.cur}))+pfBars('Рейтинг',pfGroup(P.H,function(r){return r.ofz?'ОФЗ':PK_RN[r.rb]||r.rb}))+pfBars('Эмитенты',pfGroup(P.H,function(r){return r.e}),10)+pfBars('Отрасли',pfGroup(P.H,function(r){return r.sec}))+'</div>';
