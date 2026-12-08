@@ -590,6 +590,7 @@ table[data-t="ru"] tbody tr,table[data-t="us"] tbody tr,table[data-t="cr"] tbody
 .bx-fold{margin-top:16px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .bx-fold summary{cursor:pointer;padding:12px 0;font:600 14px var(--sans);color:var(--fg)}.bx-fold[open] summary{margin-bottom:10px;border-bottom:1px solid var(--line2)}
 .bx-fold .tablewrap{margin:0 0 14px}.bx-fold .note{margin:0 0 12px}
+.bx-ans{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.bx-ans-k{font-size:.82rem;color:var(--muted)}.bx-ans-v{font-size:1.9rem;font-weight:800;line-height:1.15;margin:2px 0 4px}.bx-ans-s{font-size:.95rem;line-height:1.5}.bx-steps{margin:12px 0 0;padding-left:1.3em;line-height:1.55;font-size:.95rem}.bx-steps li{margin:4px 0}.bx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}@media(max-width:560px){.bx-two{grid-template-columns:1fr}}.bx-more{margin-top:10px}.bx-more summary{cursor:pointer;font-weight:600}
 .bx #bx-cres{margin-top:12px}.bx #bx-cres .tablewrap{margin-top:12px}
 @media (max-width:520px){.bx-f .chip{padding:0 14px}.bx-v{padding:12px}}
 .sc-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:4px 0 2px;font:500 12px var(--sans);color:var(--faint)}.sc-meta{font-weight:700;color:var(--muted)}
@@ -1908,6 +1909,9 @@ var BX_IDX={CBR_RATE:'ключевой ставке ЦБ',RUONIA:'RUONIA (Russia
 var BX_EX=[['RU000A0JTU85','РЖД-28'],['RU000A1082Y8','СТМ 1P4'],['RU000A10FC96','БорецК1Р07'],['RU000A1069N8','НорНик БО9 · флоатер']];
 function bxPl(n,f){var a=n%10,b=n%100;return f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]}
 function bxSg(x,d){d=d==null?1:d;var v=Math.round(Math.abs(x)*Math.pow(10,d))/Math.pow(10,d);return (v===0?'':x>0?'+':'−')+nf(v,d)}
+/* сумма из поля: «100 000», «100000», «100.000», «1,5 млн», «300 тыс», «300к» */
+function bxAmt(t){t=String(t||'').toLowerCase().replace(/[\s\u00a0\u202f_]/g,'');var m=1;if(/(млн|m)$/.test(t)){m=1e6;t=t.replace(/(млн|m)$/,'')}else if(/(тыс|т|k|к)$/.test(t)){m=1e3;t=t.replace(/(тыс|т|k|к)$/,'')}
+  t=t.replace(/[^\d,.]/g,'');if(/^\d{1,3}([.,]\d{3})+$/.test(t))t=t.replace(/[.,]/g,'');else t=t.replace(',','.');var v=parseFloat(t);if(!isFinite(v))return 0;return Math.max(0,Math.min(1e10,Math.round(v*m)))}
 function bxRub(x){return Math.round(x).toLocaleString('ru-RU')+' ₽'}
 function bxMln(x){return x==null?'—':x>=1e9?nf(x/1e9,1)+' млрд ₽':x>=1e6?nf(x/1e6,1)+' млн ₽':bxRub(x)}
 function bxD(s){return s?String(s).slice(0,10).split('-').reverse().join('.'):'—'}
@@ -1961,7 +1965,9 @@ function bxBuild(){
   el.addEventListener('focusin',function(e){if(e.target.id==='bx-q')bxEnsure()});
   BX.inp=function(e){
     if(e.target.id==='bx-q'){var v=e.target.value.trim();if(v.length<2){bxDD([]);return}bxEnsure().then(function(){bxDD(bxFind(v))});return}
-    if(e.target.id==='bx-amt'){BX.amt=Math.max(0,parseFloat(e.target.value.replace(/[^\d,.]/g,'').replace(',','.'))||0);bxCalc()}};
+    if(e.target.id==='bx-amt'){BX.amt=bxAmt(e.target.value);bxCalc()}};
+  BX.chg=function(e){if(e.target.id==='bx-amt'){BX.amt=bxAmt(e.target.value);e.target.value=BX.amt?BX.amt.toLocaleString('ru-RU'):'';bxCalc()}};
+  el.addEventListener('change',BX.chg);
   el.addEventListener('input',BX.inp);
   el.addEventListener('keydown',function(e){
     if(e.target.id!=='bx-q')return;var d=document.getElementById('bx-dd'),b=d.querySelectorAll('button');
@@ -2114,27 +2120,34 @@ function bxDraw(){
   s.innerHTML=h;
   var lg=document.getElementById('bx-leg');
   if(lg)lg.innerHTML='<span><i class="bx-d me"></i>этот выпуск</span>'+(iss.length?'<span><i class="bx-d is"></i>другие выпуски эмитента</span>':'')+'<span><i class="bx-d"></i>'+(BX.mode==='all'?'весь рынок':'рейтинг '+esc(bxRb(r)==='NR'?'без рейтинга':bxRb(r)))+'</span>'+(isF?'':'<span><i class="bx-d kb"></i>кривая ОФЗ (КБД, кривая бескупонной доходности)</span>');
-  var pk=document.getElementById('bx-pick'),near=function(e){var b=s.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,best=null,bd=324;BX.pts.forEach(function(a){var q=(a[0]-x)*(a[0]-x)+(a[1]-y)*(a[1]-y);if(q<bd){bd=q;best=a}});return best};
+  var pk=document.getElementById('bx-pick'),near=function(e){var sv=s.querySelector('svg');if(!sv)return null;var b=sv.getBoundingClientRect(),k=b.width?W/b.width:1,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,best=null,rd=(e.pointerType==='touch'||matchMedia('(hover:none)').matches?22:14)*k,bd=rd*rd;BX.pts.forEach(function(a){var q=(a[0]-x)*(a[0]-x)+(a[1]-y)*(a[1]-y);if(q<bd){bd=q;best=a}});return best};
   var info=function(a){var p=a[2],dv=bxDev(p),hl=document.getElementById('bx-hl');if(hl){hl.setAttribute('cx',a[0]);hl.setAttribute('cy',a[1])}
     pk.innerHTML='<b>'+esc(p.n)+'</b><span>'+esc(p.e)+' · '+(isF?'надбавка '+bxSg(p.fa,2)+' п.п. · срок '+nf(p.y,2):'доходность '+nf(p.ytm,2)+'% · дюрация '+nf(X(p),2))+' г. · '+esc(p.r||'без рейтинга')+(dv!=null?' · к группе '+bxSg(dv,isF?2:1)+' п.п.':'')+(p.i!==r.i?' · <a href="#markets/bonds/'+esc(p.i)+'" data-bx-i="'+esc(p.i)+'">открыть анализ →</a>':'')+'</span>'};
   s.onmousemove=function(e){var a=near(e);s.style.cursor=a?'pointer':'';if(a)info(a)};
   s.onclick=function(e){var a=near(e);if(!a)return;info(a);if(a[2].i!==r.i&&!matchMedia('(hover:none)').matches)bxOpen(a[2].i)}}
 /* калькулятор: доход на сумму (после налога 13%, без реинвестирования для сценария «тратить купоны») */
 function bxCalc(){
-  var r=BX.cur,o=document.getElementById('bx-cres'),nt=document.getElementById('bx-cnote');if(!r||!o)return;
-  var fv=r.fv||1000,ai=r.ai||0,px=fv*r.p/100,one=px+ai,a=BX.amt,n=Math.floor(a/one),T=r.y,endW=r.b==='offer'?'оферте':'погашении';
-  if(n<1){o.innerHTML='<div class="tile"><div class="k">На одну облигацию нужно</div><div class="v">'+bxRub(one)+'</div><div class="s">Введите сумму побольше.</div></div>';nt.textContent='';return}
+  var r=BX.cur,o=document.getElementById('bx-cres'),nt=document.getElementById('bx-cnote'),ah=document.getElementById('bx-ah');if(!r||!o)return;
+  var fv=r.fv||1000,ai=r.ai||0,px=fv*r.p/100,one=px+ai,a=BX.amt,n=Math.floor(a/one),T=r.y,endW=r.b==='offer'?'оферты':'погашения';
+  if(ah)ah.textContent=a?'Вы ввели: '+bxRub(a):'Введите сумму, например 100 000 или 1,5 млн';
+  if(!a){o.innerHTML='<p class="note">Введите сумму, которую хотите вложить: покажем, сколько получите.</p>';nt.textContent='';return}
+  if(n<1){o.innerHTML='<div class="tile"><div class="k">Не хватает на одну облигацию</div><div class="v">'+bxRub(one)+'</div><div class="s">Столько стоит одна облигация вместе с накопленным купоном (НКД). Введите сумму побольше.</div></div>';nt.textContent='';return}
   var spent=n*one,cpy=r.c!=null?n*fv*r.c/100*.87:0,nom=n*fv,gain=n*(fv-px),gainNet=gain>0?gain*.87:gain,profA=cpy*T+gainNet,totA=spent+profA;
   var rn=r.ytm/100*.87,totB=spent*Math.pow(1+rn,T),profB=totB-spent;
+  var pc=function(x){return (x>=0?'+':'−')+nf(Math.abs(x/spent*100),1)+'%'},sg=function(x){return (x>=0?'+':'−')+bxRub(Math.abs(x))},cl=function(x){return x>=0?'up':'down'};
+  var yr=T>0?profA/spent*100/T:0;
+  var per=r.cf?({1:'раз в год',2:'раз в полгода',4:'раз в квартал',12:'каждый месяц'}[r.cf]||r.cf+' '+bxPl(+r.cf,['раз','раза','раз'])+' в год'):'';
   var yrs=T<1?1:(T%1<.05?Math.floor(T):Math.ceil(T)),rows='';
   for(var k=1;k<=yrs;k++){var last=k===yrs,part=last?T-(k-1):1;
-    rows+='<tr><td>'+(last&&Math.abs(part-1)>.05?'до '+nf(T,1)+' г.':k+'-й год')+'</td><td class="num">'+bxRub(cpy*part)+(last?'<small>+ вернут '+bxRub(nom)+'</small>':'')+'</td><td class="num">'+bxRub(spent*Math.pow(1+rn,last?T:k))+'</td></tr>'}
-  o.innerHTML='<div class="tiles">'+
-   bxTile('Вы вкладываете',bxRub(spent),n.toLocaleString('ru-RU')+' '+bxPl(n,['облигация','облигации','облигаций'])+' по '+bxRub(one)+(a-spent>=1?' · '+bxRub(a-spent)+' останется':''))+
-   bxTile('Если тратить купоны',bxRub(totA),'всего за '+nf(T,1)+' г., заработок <b class="'+(profA>=0?'up':'down')+'">'+(profA>=0?'+':'−')+bxRub(Math.abs(profA))+'</b> · купоны на руки '+bxRub(cpy)+' в год')+
-   bxTile('Если вкладывать купоны обратно',bxRub(totB),'через '+nf(T,1)+' г., заработок <b class="'+(profB>=0?'up':'down')+'">'+(profB>=0?'+':'−')+bxRub(Math.abs(profB))+'</b> · рост '+nf(rn*100,1)+'% в год')+'</div>'+
-   bxTable(['Год','Тратить: купоны на руки','Вкладывать: сумма на счёте'],[rows]);
-  nt.textContent='Все суммы после налога 13%. '+(r.am?'У выпуска амортизация: номинал возвращают частями, купоны со временем уменьшаются, реальные цифры будут ниже. ':'')+'Считаем, что купон '+nf(r.c,2)+'% не меняется до '+(r.b==='offer'?'оферты и облигацию по оферте выкупят по номиналу':'погашения')+'. Вариант «вкладывать обратно» — по доходности к '+endW+', комиссии брокера не учтены.'}
+    rows+='<tr><td>'+(last&&Math.abs(part-1)>.05?'последние '+nf(part*12,0)+' мес.':k+'-й год')+'</td><td class="num">'+bxRub(cpy*part)+(last?'<small>+ вернут '+bxRub(nom)+' номинала</small>':'')+'</td><td class="num">'+bxRub(spent*Math.pow(1+rn,last?T:k))+'</td></tr>'}
+  o.innerHTML='<div class="bx-ans"><div class="bx-ans-k">Итог за '+nf(T,1)+' г. до '+endW+'</div><div class="bx-ans-v">'+bxRub(totA)+'</div><div class="bx-ans-s">Вы вложите '+bxRub(spent)+' и заработаете <b class="'+cl(profA)+'">'+sg(profA)+'</b> ('+pc(profA)+' за весь срок, около '+nf(yr,1)+'% в год) уже после налога.</div></div>'+
+   '<ol class="bx-steps"><li><b>Покупаете.</b> '+n.toLocaleString('ru-RU')+' '+bxPl(n,['облигацию','облигации','облигаций'])+' по '+bxRub(one)+' = '+bxRub(spent)+(a-spent>=1?'. На счёте останется '+bxRub(a-spent)+', на целую облигацию не хватает.':'.')+'</li>'+
+   (r.c!=null?'<li><b>Получаете купоны.</b> '+bxRub(cpy)+' в год'+(per?' ('+per+')':'')+', это проценты по облигации, налог 13% уже вычтен.</li>':'')+
+   '<li><b>В конце возвращают номинал.</b> '+bxRub(nom)+(gain>0.5?' ('+bxRub(gain)+' разницы с ценой покупки считается доходом, налог 13% вычтен)':gain<-0.5?' (вы купили дороже номинала, разница '+bxRub(-gain)+' уменьшает заработок)':'')+'.</li></ol>'+
+   '<div class="bx-two"><div class="tile"><div class="k">Купоны трачу сам</div><div class="v">'+sg(profA)+'</div><div class="s">всего получите '+bxRub(totA)+'</div></div>'+
+   '<div class="tile"><div class="k">Купоны вкладываю снова</div><div class="v">'+sg(profB)+'</div><div class="s">всего получите '+bxRub(totB)+', рост '+nf(rn*100,1)+'% в год</div></div></div>'+
+   '<details class="bx-more"><summary>По годам</summary>'+bxTable(['Год','Купоны на руки','Сумма, если вкладывать купоны'],[rows])+'</details>';
+  nt.textContent='Все суммы после налога 13%, комиссия брокера не учтена. '+(r.am?'У выпуска амортизация: номинал возвращают частями, купоны со временем уменьшаются, реальные цифры будут ниже. ':'')+(r.c!=null?'Считаем, что купон '+nf(r.c,2)+'% не меняется до '+endW+(r.b==='offer'?', а облигацию по оферте выкупят по номиналу. ':'. '):'')+'«Вкладываю снова» посчитано по доходности к '+endW+' ('+nf(r.ytm,1)+'% до налога). Это оценка, а не гарантия: цена облигации и ставки могут измениться.'}
 
 /* ---- «Динамика за год» в анализе выпуска: цена, доходность, G-спред (фикс) или Simple Margin (флоатер). Идея и формулы — из BondDash Лёхи:
    G-спред = доходность закрытия − КБД Мосбиржи на ту же дату на сроке, равном дюрации; Simple Margin = надбавка + (100 − цена) / лет до оферты или погашения ---- */
@@ -2188,7 +2201,7 @@ function bxShow(r){
   h+='<div class="bx-card">'+bxHead(r)+'<div class="tiles">'+T+'</div>'+bxVerdict(r,isF,d,gm)+bxScale(r,peers,isF);
   h+='<div class="bx-sh"><h3 class="bx-s">'+(isF?'Срок и надбавка':'Дюрация и доходность')+'</h3><div class="bx-seg"><button type="button" class="chip'+(BX.mode==='g'?' on':'')+'" data-bx-m="g">'+(g0==='ОФЗ'?'ОФЗ':g0==='NR'?'Без рейтинга':'Рейтинг '+g0)+'</button><button type="button" class="chip'+(BX.mode==='all'?' on':'')+'" data-bx-m="all">Весь рынок</button></div></div>'+
      '<div class="bx-chart" id="bx-chart"></div><div class="bx-leg" id="bx-leg"></div><div class="bx-pick" id="bx-pick"><span>Наведите курсор на точку или нажмите на неё.</span></div>';
-  if(!isF)h+='<h3 class="bx-s">Сколько заработаете</h3><div class="fxcv"><input id="bx-amt" inputmode="numeric" value="'+BX.amt.toLocaleString('ru-RU')+'" aria-label="Сумма вложений, рублей"><span class="bx-lab">₽</span>'+[50000,100000,500000,1000000].map(function(v){return '<button type="button" class="chip sm" data-bx-a="'+v+'">'+v.toLocaleString('ru-RU')+'</button>'}).join('')+'</div><div id="bx-cres"></div><p class="note" id="bx-cnote"></p>';
+  if(!isF)h+='<h3 class="bx-s">Сколько заработаете</h3><p class="note" style="margin-top:0">Сколько хотите вложить? Покажем, что получите после налога.</p><div class="fxcv"><input id="bx-amt" inputmode="decimal" autocomplete="off" value="'+BX.amt.toLocaleString('ru-RU')+'" aria-label="Сумма вложений, рублей"><span class="bx-lab">₽</span>'+[50000,100000,500000,1000000].map(function(v){return '<button type="button" class="chip sm" data-bx-a="'+v+'">'+v.toLocaleString('ru-RU')+'</button>'}).join('')+'</div><div class="note" id="bx-ah" style="margin:4px 0 0"></div><div id="bx-cres"></div><p class="note" id="bx-cnote"></p>';
   h+='<h3 class="bx-s">Динамика за год</h3><div id="bx-dyn"></div>';
   h+=bxSimilar(r,peers,med,isF)+bxIssuer(r)+'<details class="bx-fold"><summary>Данные выпуска</summary>'+bxFacts(r)+'</details>'+
    '<details class="bx-fold"><summary>Как считается сравнение</summary><p class="note">База — облигации Московской биржи на дату среза. Группа: рублёвые выпуски того же рейтинга (ОФЗ — отдельно) и срока до оферты или погашения: до 3 месяцев, 3–6, 6–12 месяцев, 1–2, 2–3 года, больше 3 лет. Выпуски с фиксированным купоном и флоатеры считаются раздельно. Валютные, структурные, дисконтные, с неактуальной ценой и с доходностью выше 60% в группы не входят.</p><p class="note">Медиана — середина группы: половина выпусков выше, половина ниже. Сам выпуск тоже входит в группу, поэтому в маленьких группах медиана немного смещена к нему. «На уровне рынка» — отклонение до ±1 п.п. (процентный пункт) у фиксированного купона и до ±0,3 п.п. у флоатера. Если в группе меньше 5 выпусков, сравнение ненадёжно. Спред к ОФЗ (облигациям федерального займа) — доплата к доходности государственных облигаций того же срока. Дюрация (Duration) — средний срок возврата денег с учётом купонов: чем она больше, тем сильнее цена реагирует на изменение ставок. Не инвестиционная рекомендация: высокая доходность обычно означает высокий риск.</p></details>';
@@ -2255,7 +2268,7 @@ function pkModal(){
   var m=document.createElement('div');m.className='pk-mod';m.id='pk-mod';m.hidden=true;
   m.innerHTML='<div class="pk-mp bx" role="dialog" aria-modal="true" aria-label="Карточка выпуска"><button type="button" class="pk-mx" aria-label="Закрыть">×</button><div id="pk-mb"></div></div>';
   m.addEventListener('click',function(e){if(e.target===m||e.target.closest('.pk-mx')){pkClose();return}if(BX.clk)BX.clk(e)});
-  m.addEventListener('input',function(e){if(BX.inp)BX.inp(e)});
+  m.addEventListener('input',function(e){if(BX.inp)BX.inp(e)});m.addEventListener('change',function(e){if(BX.chg)BX.chg(e)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)pkClose()});
   document.body.appendChild(m);PKM=m;
   if(BX.ro)BX.ro.observe(m.querySelector('.pk-mp'));
