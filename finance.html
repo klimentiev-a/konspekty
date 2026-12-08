@@ -537,6 +537,7 @@ table[data-t="ru"] tbody tr,table[data-t="us"] tbody tr,table[data-t="cr"] tbody
 .rkt5.mz td[data-mzc]{cursor:pointer}.rkt5.mz td[data-mzc]:hover,.rkt5.mz td[data-mzc]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .pk-f input[type=search]{flex:1 1 220px;min-height:40px}.pk-f label{display:flex;flex-direction:column;gap:4px;font:500 12px var(--sans);color:var(--muted)}.pk-f label input,.pk-f select{width:96px;min-height:36px;padding:0 8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;font:500 14px var(--sans)}.pk-f select{width:auto}.pk-f label.ck{flex-direction:row;align-items:center;min-height:36px}.pk-f label.ck input{width:auto;min-height:0}
 .pk-t td:first-child{min-width:190px;white-space:normal}.pk-t td small{display:block}.pk-t th button.pk-sh{all:unset;cursor:pointer;font:inherit;color:inherit;white-space:nowrap}.pk-t th button.pk-sh.on{color:var(--fg)}.pk-t td{white-space:nowrap}.pk-sum b{color:var(--fg)}
+.pk-row{cursor:pointer}.pk-row:hover td,.pk-row:focus-visible td{background:color-mix(in srgb,var(--accent) 8%,transparent)}.pk-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.pk-nm{color:inherit;text-decoration:none}.pk-nm:hover b{text-decoration:underline}.pk-ln{display:inline-flex;gap:10px;white-space:nowrap;font:500 13px var(--sans)}.pk-t td small+.pk-ln{margin-top:4px}.bx-ln{flex-wrap:wrap;gap:14px;margin:4px 0 8px}
 .pk .chip{min-height:32px;padding:4px 12px;font-size:14px}.pk .mz-chips{margin:8px 0;gap:6px}
 @media(max-width:600px){.pk .mz-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pk .mz-chips::-webkit-scrollbar{display:none}.pk .mz-chips .chip,.pk .bx-lab{flex:0 0 auto}}
 .pf textarea{width:100%;box-sizing:border-box;min-height:110px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
@@ -2025,8 +2026,8 @@ function bxFacts(r){
    ['Объём выпуска',bxMln(r.iv)],['Дата размещения',bxD(r.idt)],['Амортизация',r.am?'да, номинал гасится частями':'нет']]);
   return '<div class="tablewrap"><table class="dt bx-t"><tbody>'+T.map(function(x){return bxRow(x[0],x[1])}).join('')+'</tbody></table></div>'}
 function bxHead(r){
-  var tags=[r.r||'без рейтинга',r.sec,r.liq?'ликвидность: '+String(r.liq).toLowerCase():null,BX_KS[r.k],r.o?'есть оферта':null,r.am?'амортизация':null].filter(Boolean);
-  return '<div class="bx-h"><h3>'+esc(r.n)+'</h3><p class="note">'+esc(r.e)+' · '+esc(r.i)+'</p><div class="bx-tags">'+tags.map(function(t){return '<span class="bx-tag">'+esc(t)+'</span>'}).join('')+'</div></div>'}
+  var tags=[r.r||'без рейтинга',r.sec,r.liq?'ликвидность: '+String(r.liq).toLowerCase():null,BX_KS[r.k],pkCf(r)||null,r.o?'есть оферта':null,r.am?'амортизация':null].filter(Boolean);
+  return '<div class="bx-h"><h3>'+esc(r.n)+'</h3><p class="note">'+esc(r.e)+' · '+esc(r.i)+'</p><p class="pk-ln bx-ln"><a href="fin2/index.html#issue='+encodeURIComponent(r.i)+'">Полная карточка выпуска →</a>'+(r.e?'<a href="fin2/index.html#issuer='+encodeURIComponent(r.e)+'">Аналитика эмитента →</a>':'')+'</p><div class="bx-tags">'+tags.map(function(t){return '<span class="bx-tag">'+esc(t)+'</span>'}).join('')+'</div></div>'}
 function bxTable(head,rows){return '<div class="tablewrap"><table class="dt bx-t"><thead><tr>'+head.map(function(h,i){return '<th class="'+(i?'num':'')+'">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 function bxPill(d,th){return '<span class="bx-pill '+(d>th?'hi':d<-th?'lo':'')+'">'+bxSg(d,th<1?2:1)+'</span>'}
 function bxIssuer(r){
@@ -2214,7 +2215,7 @@ function bxLive(){
 
 /* ---- «Подбор облигаций»: фильтры по доходности, рейтингу, сроку, купону и ликвидности; клетка «минного поля» задаёт рейтинг и срок ---- */
 var PK_R=['AAA','AA','A','BBB','BB','B','CCC–D','NR'],PK_RN={'NR':'без рейтинга'},PK_LQ={'Высокая':3,'Средняя':2,'Низкая':1};
-var PK_DEF={sec:'',q:'',ymin:'',ymax:'',t0:'',t1:'',rb:[],k:'fixed',lq:'0',noam:false,nooff:false,s:'y',asc:false,lim:30,cell:''};
+var PK_DEF={cf:'',sec:'',q:'',ymin:'',ymax:'',t0:'',t1:'',rb:[],k:'fixed',lq:'0',noam:false,nooff:false,s:'y',asc:false,lim:30,cell:''};
 var PKS={drawn:0,af:null};
 var PK=(function(){try{var o=JSON.parse(localStorage.getItem('hub:pk')||'null');if(o&&typeof o==='object'){o.lim=30;return Object.assign({},PK_DEF,o)}}catch(e){}return Object.assign({},PK_DEF)})(),PKE=null;
 var PK_PRE=[['safe','Надёжные до 3 лет',{rb:['AAA','AA'],t0:'',t1:'3',k:'fixed',lq:'2',ymin:'',ymax:'',noam:false,nooff:false,s:'y'}],
@@ -2240,7 +2241,7 @@ function pkRows(){
     var y=r.k==='floater'?null:r.ytm;
     if(y!=null){if(ymin!=null&&y<ymin)return false;if(ymax!=null&&y>ymax)return false}
     if(lq&&(PK_LQ[r.liq]||0)<lq)return false;
-    if(PK.noam&&r.am)return false;if(PK.nooff&&r.o)return false;if(PK.sec&&r.sec!==PK.sec)return false;
+    if(PK.noam&&r.am)return false;if(PK.nooff&&r.o)return false;if(PK.sec&&r.sec!==PK.sec)return false;if(PK.cf!==''&&PK.cf!=null){var cf=r.cf==null?-1:+r.cf;if(PK.cf==='m'?!(cf>=11):PK.cf==='q'?!(cf>=3&&cf<=5):PK.cf==='h'?cf!==2:PK.cf==='y'?cf!==1:PK.cf==='z'?!(cf===0||r.k==='discount'):false)return false}
     if(q&&bxNorm(r.n).indexOf(q)<0&&bxNorm(r.e).indexOf(q)<0&&bxNorm(r.i).indexOf(q)<0)return false;
     return true})}
 function pkSortV(r,k){return k==='y'?(r.k==='floater'?(r.fa!=null?100+r.fa:null):r.ytm):k==='gs'?r.gs:k==='t'?r.y:k==='rb'?-PK_R.indexOf(pkRbOf(r)):k==='c'?r.c:k==='v'?(r.vt||0):k==='p'?r.p:k==='d'?r.dur:null}
@@ -2251,11 +2252,13 @@ function pkBuild(){
   el.addEventListener('click',function(e){
     var t=e.target.closest('[data-pkr]');if(t){var v=t.getAttribute('data-pkr'),i=PK.rb.indexOf(v);if(v==='*')PK.rb=[];else if(i>=0)PK.rb.splice(i,1);else PK.rb.push(v);PK.cell='';PK.lim=30;pkSave();pkForm();pkDraw();return}
     var k=e.target.closest('[data-pkk]');if(k){PK.k=k.getAttribute('data-pkk');PK.lim=30;pkSave();pkForm();pkDraw();return}
-    var p=e.target.closest('[data-pkp]');if(p){var x=PK_PRE.filter(function(z){return z[0]===p.getAttribute('data-pkp')})[0];if(x){Object.assign(PK,x[2]);PK.cell='';PK.q='';PK.sec='';PK.lim=30;pkSave();pkForm();pkDraw()}return}
+    var p=e.target.closest('[data-pkp]');if(p){var x=PK_PRE.filter(function(z){return z[0]===p.getAttribute('data-pkp')})[0];if(x){Object.assign(PK,x[2]);PK.cell='';PK.q='';PK.sec='';PK.cf='';PK.lim=30;pkSave();pkForm();pkDraw()}return}
     var s=e.target.closest('[data-pks]');if(s){var key=s.getAttribute('data-pks');PK.asc=PK.s===key?!PK.asc:(key==='t'||key==='rb');PK.s=key;pkSave();pkDraw();return}
     if(e.target.closest('[data-pkx]')){Object.assign(PK,PK_DEF,{rb:[]});pkSave();pkForm();pkDraw();return}
     if(e.target.closest('[data-pkm]')){PK.lim+=30;pkDraw();return}
-    var o=e.target.closest('[data-pko]');if(o){e.preventDefault();bxOpen(o.getAttribute('data-pko'),1);return}});
+    var o=e.target.closest('[data-pko]');if(o){e.preventDefault();bxOpen(o.getAttribute('data-pko'),1);return}
+    if(e.target.closest('a,button,input,select,label'))return;var rw=e.target.closest('[data-pkrow]');if(rw){bxOpen(rw.getAttribute('data-pkrow'),1)}});
+  el.addEventListener('keydown',function(e){var rw=e.key==='Enter'&&e.target.matches&&e.target.matches('[data-pkrow]');if(rw){e.preventDefault();bxOpen(e.target.getAttribute('data-pkrow'),1)}});
   el.innerHTML='<h2 style="margin:0">Подбор облигаций</h2><p class="note">Фильтруйте рублёвые выпуски по доходности, рейтингу, сроку и ликвидности. Нажмите на клетку «минного поля» выше — сюда подставятся её рейтинг и срок. Срок считается до оферты, если доходность посчитана к ней. Флоатер (облигация с плавающим купоном) сравнивается по надбавке к ключевой ставке или RUONIA (средней ставке межбанковских кредитов овернайт). Не инвестиционная рекомендация.</p><div id="pk-form"></div><div id="pk-out" aria-live="polite"></div>';
   pkForm()}
 function pkForm(){
@@ -2267,6 +2270,7 @@ function pkForm(){
   '<div class="bf pk-f"><input data-pk="q" type="search" placeholder="Эмитент, выпуск или ISIN" value="'+esc(PK.q)+'" aria-label="Поиск по эмитенту, выпуску или ISIN">'+
   '<label>Доходность от, %<input data-pk="ymin" inputmode="decimal" value="'+esc(PK.ymin)+'"></label><label>до, %<input data-pk="ymax" inputmode="decimal" value="'+esc(PK.ymax)+'"></label>'+
   '<label>Срок от, лет<input data-pk="t0" inputmode="decimal" value="'+esc(PK.t0)+'"></label><label>до, лет<input data-pk="t1" inputmode="decimal" value="'+esc(PK.t1)+'"></label>'+
+  '<label>Выплата купона<select data-pk="cf">'+[['','любая'],['m','ежемесячно'],['q','раз в квартал'],['h','раз в полгода'],['y','раз в год'],['z','без купона']].map(function(x){return '<option value="'+x[0]+'"'+(PK.cf===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
   '<label>Отрасль<select data-pk="sec"><option value="">все</option>'+pkSecs().map(function(x){return '<option'+(PK.sec===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'+
   '<label>Ликвидность<select data-pk="lq">'+[['0','любая'],['2','средняя и высокая'],['3','только высокая']].map(function(x){return '<option value="'+x[0]+'"'+(PK.lq===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'+
   '<label class="ck"><input data-pk="noam" type="checkbox"'+(PK.noam?' checked':'')+'> без амортизации</label><label class="ck"><input data-pk="nooff" type="checkbox"'+(PK.nooff?' checked':'')+'> без оферты</label>'+
@@ -2283,17 +2287,19 @@ function pkDraw(){
   if(!a.length){out.innerHTML=h+'<p class="empty">Под такие условия выпусков нет. Ослабьте фильтры или нажмите «Сбросить».</p>';return}
   h+='<div class="tablewrap"><table class="rkt5 pk-t"><thead><tr>'+hd('rb','Выпуск',1)+hd('y','Доходность')+hd('gs','Спред к ОФЗ')+hd('c','Купон')+hd('p','Цена')+hd('t','Срок, лет')+hd('d','Дюрация')+hd('v','Оборот')+'<th></th></tr></thead><tbody>'+
   a.slice(0,PK.lim).map(function(r){var fl=r.k==='floater';
-    return '<tr><td><b>'+esc(r.n)+'</b><small>'+esc(r.e||'')+' · '+esc(r.ofz?'ОФЗ':(PK_RN[r.rb]||r.rb))+(r.sec&&!r.ofz?' · '+esc(r.sec):'')+(r.o?' · оферта':'')+(r.am?' · амортизация':'')+'</small></td>'+
+    var cfl=pkCf(r);return '<tr class="pk-row" data-pkrow="'+esc(r.i)+'" tabindex="0"><td><a class="pk-nm" href="#markets/bonds/'+encodeURIComponent(r.i)+'" data-pko="'+esc(r.i)+'"><b>'+esc(r.n)+'</b></a><small>'+esc(r.e||'')+' · '+esc(r.ofz?'ОФЗ':(PK_RN[r.rb]||r.rb))+(r.sec&&!r.ofz?' · '+esc(r.sec):'')+(cfl?' · '+cfl:'')+(r.o?' · оферта':'')+(r.am?' · амортизация':'')+'</small></td>'+
     '<td><b>'+(fl?(r.fa!=null?(r.fi==='RUONIA'?'RUONIA ':'КС ')+bxSg(r.fa,2):'—'):nf(r.ytm,1)+'%')+'</b></td>'+
     '<td>'+(fl||r.gs==null?'—':(r.gs>0?'+':'')+nf(r.gs/100,1))+'</td>'+
     '<td>'+(r.c!=null?nf(r.c,2)+'%':'—')+'</td><td>'+(r.p!=null?nf(r.p,2):'—')+'</td>'+
     '<td>'+nf(r.y,1)+'</td><td>'+(r.dur!=null?nf(r.dur,1):'—')+'</td>'+
     '<td>'+(r.vt?pkMoney(r.vt):'<small>'+esc(r.liq||'—')+'</small>')+'</td>'+
-    '<td><a href="#markets/bonds/'+encodeURIComponent(r.i)+'" data-pko="'+esc(r.i)+'">анализ →</a></td></tr>'}).join('')+'</tbody></table></div>';
+    '<td>'+pkLinks(r)+'</td></tr>'}).join('')+'</tbody></table></div>';
   if(a.length>PK.lim)h+='<p style="text-align:center;margin:10px 0 0"><button type="button" class="chip" data-pkm>Показать ещё (осталось '+nf(a.length-PK.lim,0)+')</button></p>';
-  h+='<p class="note">Доходность — эффективная к погашению или к оферте (YTM, Yield to Maturity); для флоатера — надбавка к ключевой ставке (КС) или RUONIA. Спред к ОФЗ — насколько доходность выше кривой ОФЗ на том же сроке, в процентных пунктах. Цена — в % от номинала. Оборот — сделки за сегодня. «Анализ» сравнит выпуск с похожими и посчитает доход на вашу сумму.</p>';
+  h+='<p class="note">Доходность — эффективная к погашению или к оферте (YTM, Yield to Maturity); для флоатера — надбавка к ключевой ставке (КС) или RUONIA. Спред к ОФЗ — насколько доходность выше кривой ОФЗ на том же сроке, в процентных пунктах. Цена — в % от номинала. Оборот — сделки за сегодня. Нажмите на строку или «анализ» — сравнение с похожими выпусками, динамика спреда и доход на вашу сумму; «карточка» — полная карточка выпуска (график выплат, ликвидность, история), «эмитент» — аналитика эмитента и все его выпуски в разделе «Облигации и акции».</p>';
   out.innerHTML=h}
 function pkSecs(){if(!BX.rows)return PK.sec?[PK.sec]:[];if(!PKS.secs){var c={};BX.rows.forEach(function(r){if(r.sec&&r.cur==='RUB')c[r.sec]=(c[r.sec]||0)+1});PKS.secs=Object.keys(c).sort(function(a,b){return c[b]-c[a]})}return PKS.secs}
+function pkCf(r){var f=r.cf==null?null:+r.cf;if(r.k==='discount'||f===0)return 'без купона';return f>=11?'купон ежемесячно':f>=3&&f<=5?'купон раз в квартал':f===2?'купон раз в полгода':f===1?'купон раз в год':f?'купон '+f+' раз в год':''}
+function pkLinks(r){return '<span class="pk-ln"><a href="#markets/bonds/'+encodeURIComponent(r.i)+'" data-pko="'+esc(r.i)+'">анализ</a><a href="fin2/index.html#issue='+encodeURIComponent(r.i)+'">карточка</a>'+(r.e?'<a href="fin2/index.html#issuer='+encodeURIComponent(r.e)+'">эмитент</a>':'')+'</span>'}
 function pkMoney(v){return v>=1e9?nf(v/1e9,1)+' млрд':v>=1e6?nf(v/1e6,1)+' млн':v>=1e3?nf(v/1e3,0)+' тыс.':nf(v,0)}
 function pkPre(){PKS.af=null;var a=document.activeElement;if(PKE&&a&&PKE.contains(a)&&a.getAttribute('data-pk'))PKS.af={f:a.getAttribute('data-pk'),s:a.selectionStart}}
 function pkMount(){
@@ -2303,7 +2309,7 @@ function pkMount(){
   else if(!PKS.drawn){pkDraw()}
   PKS.drawn=1}
 function pkCell(rb,i){   // клик по клетке «минного поля»
-  var lo=i?MZ_T[i-1][0]:0,hi=MZ_T[i][0];PK.sec='';
+  var lo=i?MZ_T[i-1][0]:0,hi=MZ_T[i][0];PK.sec='';PK.cf='';
   PK.rb=[rb==='без рейтинга'?'NR':rb];PK.t0=lo?String(lo):'';PK.t1=hi<99?String(hi):'';PK.k='fixed';PK.ymin='';PK.ymax='';PK.q='';PK.lq='0';PK.noam=false;PK.nooff=false;PK.s='y';PK.asc=false;PK.lim=30;
   PK.cell=rb+' · '+MZ_T[i][1];pkSave();
   if(!PKE)pkBuild();pkForm();pkDraw();if(!BX.rows)bxEnsure().then(pkDraw);
@@ -2383,7 +2389,7 @@ function pfDraw(){
     h+=ks.length?'<div class="pf-cf">'+ks.map(function(k){var x=PF.cf.m[k],d=new Date(k+'-01T12:00:00');return '<div class="pf-b"><span>'+d.toLocaleDateString('ru-RU',{month:'short',year:'2-digit'})+'</span><i><b style="width:'+Math.max(1,Math.round(x.c/mx*100))+'%"></b><b class="am" style="width:'+Math.round(x.a/mx*100)+'%"></b></i><em>'+nf(x.c+x.a,0)+' ₽</em></div>'}).join('')+'</div><p class="note">Купоны '+nf(sc,0)+' ₽, погашения и амортизация '+nf(sa,0)+' ₽ (тёмная часть полосы). '+(PF.cf.est?'По '+PF.cf.est+' бумагам график выплат с Мосбиржи не загрузился — там оценка по ставке и частоте купона.':'График выплат — с Мосбиржи (флоатеры: известные купоны).')+'</p>':'<p class="note">Выплат в ближайшие 12 месяцев нет.</p>'}
   else h+='<p class="note">Загружаю график выплат с Мосбиржи…</p>';
   h+='<div class="tablewrap"><table class="rkt5 pk-t"><thead><tr><th style="text-align:left">Выпуск</th><th>Штук</th><th>Цена</th><th>Стоимость, ₽</th><th>Доля</th><th>Доходность</th><th>Дюрация</th><th>До погашения/оферты</th></tr></thead><tbody>'+
-  P.H.slice().sort(function(a,b){return (b.v||0)-(a.v||0)}).map(function(x){var r=x.r;return '<tr><td><a href="#markets/bonds/'+encodeURIComponent(r.i)+'" data-pko="'+esc(r.i)+'"><b>'+esc(r.n)+'</b></a><small>'+esc(r.e||'')+' · '+esc(r.ofz?'ОФЗ':(PK_RN[r.rb]||r.rb))+(r.cur!=='RUB'?' · '+esc(r.cur):'')+'</small></td><td>'+nf(x.q,0)+'</td><td>'+(r.p!=null?nf(r.p,2):'—')+'</td><td>'+(x.v!=null?nf(x.v,0):'нет курса')+'</td><td>'+nf(x.w*100,1)+'%</td><td>'+(r.k==='floater'?(r.fa!=null?'КС '+bxSg(r.fa,2):'флоатер'):r.ytm!=null?nf(r.ytm,1)+'%':'—')+'</td><td>'+(r.dur!=null?nf(r.dur,1):'—')+'</td><td>'+(r.y!=null?nf(r.y,1)+' г.':'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  P.H.slice().sort(function(a,b){return (b.v||0)-(a.v||0)}).map(function(x){var r=x.r;return '<tr><td><a href="#markets/bonds/'+encodeURIComponent(r.i)+'" data-pko="'+esc(r.i)+'"><b>'+esc(r.n)+'</b></a><small>'+esc(r.e||'')+' · '+esc(r.ofz?'ОФЗ':(PK_RN[r.rb]||r.rb))+(r.cur!=='RUB'?' · '+esc(r.cur):'')+(pkCf(r)?' · '+pkCf(r):'')+'</small>'+pkLinks(r)+'</td><td>'+nf(x.q,0)+'</td><td>'+(r.p!=null?nf(r.p,2):'—')+'</td><td>'+(x.v!=null?nf(x.v,0):'нет курса')+'</td><td>'+nf(x.w*100,1)+'%</td><td>'+(r.k==='floater'?(r.fa!=null?'КС '+bxSg(r.fa,2):'флоатер'):r.ytm!=null?nf(r.ytm,1)+'%':'—')+'</td><td>'+(r.dur!=null?nf(r.dur,1):'—')+'</td><td>'+(r.y!=null?nf(r.y,1)+' г.':'—')+'</td></tr>'}).join('')+'</tbody></table></div>';
   out.innerHTML=h}
 function pfCsv(){var P=pfCalc();if(!P)return;var q=function(v){v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},n=function(v,d){return v==null||!isFinite(v)?'':String(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).replace('.',',')};
   var L=[['ISIN','Выпуск','Эмитент','Рейтинг','Отрасль','Валюта','Тип купона','Штук','Цена, %','НКД','Стоимость, ₽','Доля, %','Доходность, %','Надбавка флоатера, п.п.','Купон, %','Дюрация, лет','Погашение','Оферта'].join(';')];
