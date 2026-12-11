@@ -250,6 +250,7 @@ h1.brand{line-height:0;margin:4px 0 14px}h1.brand .wm{height:clamp(52px,12vw,76p
 .dl-hc span{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 .dl-pg{height:6px;margin-top:20px;border-radius:99px;background:color-mix(in srgb,var(--fg) 8%,transparent);overflow:hidden}.dl-pg i{display:block;height:100%;border-radius:inherit;background:var(--k)}
 .dl-hb{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dl-hb a.lk{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--k);border-radius:999px;color:var(--k);font:600 14px/1 inherit;text-decoration:none}
 .dl-hb button{height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:500 14px/1 inherit;cursor:pointer}
 .dl-hb button.pr{border-color:var(--k);background:var(--k);color:var(--surface);font-weight:600}
 .dl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
@@ -303,6 +304,7 @@ h1.brand{line-height:0;margin:4px 0 14px}h1.brand .wm{height:clamp(52px,12vw,76p
 .dl-it .cr{margin-top:5px;font-size:13.5px;color:var(--muted)}
 .dl-it .nt{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:14px;line-height:1.5;color:var(--muted)}
 .dl-it .more{margin-top:6px;border:0;background:none;padding:0;color:var(--faint);font:500 13px/1 inherit;cursor:pointer}
+.dl-it a.lk{display:table;margin-top:8px;font:600 13.5px/1.2 inherit;color:var(--k);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--k) 40%,transparent)}
 .dl-it .ft{display:block;margin-top:8px;font:600 12.5px/1.2 inherit;color:var(--k)}
 .dl-it .cb{flex:none;width:32px;height:32px;border:1.5px solid var(--faint);border-radius:50%;background:none;color:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font:700 16px/1 inherit;padding:0}
 .dl-it .cb:hover{border-color:var(--a2)}
@@ -424,12 +426,15 @@ var TASKS=[
  {
   "id": "me-vibe-xcheck-1212",
   "date": "2026-12-12",
-  "time": "14:40",
+  "time": "16:20",
   "title": "Перекрёстная проверка проектов (5-я встреча)",
   "course": "Вайб-кодинг: как менеджеру быстро собрать MVP и запустить продукт",
   "kind": "task",
   "src": "me",
-  "note": "Нужно быть на встрече: пройти назначенный чужой проект и отметиться в форме учёта (это 1 балл). К этому дню сервис должен открываться по ссылке, а в брифе должна быть инструкция. Дата встречи посчитана по расписанию (суббота, 14:40), сверить."
+  "note": "Нужно быть на встрече: пройти назначенный чужой проект и отметиться в форме учёта (это 1 балл). Встреча онлайн, суббота 16:20–17:40 по Москве (время по боту РУЗ, занятие 28.11). Про порядок кросс-проверки преподаватель обещал написать ближе к делу.",
+  "end": "17:40",
+  "link": "https://my.mts-link.ru/j/99784633/27926870508",
+  "linkText": "Встреча в МТС Линк"
  },
  {
   "id": "me-kpv-prev-1214",
@@ -460,7 +465,7 @@ var TASKS=[
   "course": "Вайб-кодинг: как менеджеру быстро собрать MVP и запустить продукт",
   "kind": "work",
   "src": "me",
-  "note": "Необязательно: прислать ссылку на сервис и бриф с пометкой «Хочу выступить на последней встрече». Последняя встреча 19.12 в 14:40."
+  "note": "Сделано 11.12: бриф доделан, форма отправлена с пометкой «Хочу выступить» (авторы: Климентьев Артём Станиславович, Климентьев Кирилл Станиславович, Малый Алексей Денисович). Если нужно что-то поменять, переотправить форму до 18.12 23:59."
  },
  {
   "id": "me-kpv-w2-1218",
@@ -493,6 +498,19 @@ var TASKS=[
   "src": "lms"
  },
  {
+  "id": "me-vibe-defense-1219",
+  "date": "2026-12-19",
+  "time": "16:20",
+  "end": "17:40",
+  "title": "Защита проекта «Облигация против рынка» (последняя встреча)",
+  "course": "Вайб-кодинг: как менеджеру быстро собрать MVP и запустить продукт",
+  "kind": "task",
+  "src": "me",
+  "note": "Выступаем втроём: Артём, Кирилл, Алексей. Показываем сервис вживую. Сервис: https://claude.ai/artifact/LxLidvWTawEudVDst89H9K · Бриф: https://docs.google.com/document/d/1el2SsGFa9xGn8bwhOY6hJRgc7J-mBtwhfedK5osiph0/edit",
+  "link": "https://my.mts-link.ru/j/99784633/27926870508",
+  "linkText": "Встреча в МТС Линк"
+ },
+ {
   "id": "me-vibe-final-1225",
   "date": "2026-12-25",
   "end": "23:59",
@@ -500,7 +518,7 @@ var TASKS=[
   "course": "Вайб-кодинг: как менеджеру быстро собрать MVP и запустить продукт",
   "kind": "work",
   "src": "me",
-  "note": "Сдать две ссылки: на работающий сервис и на бриф (Google Doc, открыт по ссылке). Если бриф не откроется, за проект будет 0 из 9. Куда отправлять, преподаватель пока не сообщил (сверить)."
+  "note": "Проект уже сдан через форму 11.12. До этого срока можно дорабатывать сервис и бриф. Бриф должен открываться по ссылке без запроса доступа, иначе за проект 0 баллов."
  }
 ];
 var KIND={test:'Тест',work:'Сдача',task:'Дело'},KC={test:'k1',work:'k2',task:'k3'},DC={test:'',work:'b',task:'c'};
@@ -541,7 +559,7 @@ function hero(){
   el.className='dl-hero '+k+(e-now<36e5&&!inw?'':'');
   var dd=t.date===todayS()?'сегодня':(function(){var a=t.date.split('-');return+a[2]+' '+MG[+a[1]-1]})();
   el.innerHTML='<div class="dl-hl"><i></i>'+lab+'</div><div class="dl-hm"><div class="dl-ht"><b>'+esc(t.title)+'</b><span>'+dd+', '+when(t)+(t.course?' · '+esc(t.course):'')+'</span></div><div class="dl-hc"><b>'+cd+'</b><span>'+cap+'</span></div></div>'+pg
-    +'<div class="dl-hb"><button type="button" class="pr" data-c="'+esc(t.id)+'">Отметить сделанным</button><button type="button" data-d="'+t.date+'">Показать день</button></div>'}
+    +'<div class="dl-hb">'+(t.link?'<a class="lk" href="'+esc(t.link)+'" target="_blank" rel="noopener">'+esc(t.linkText||'Открыть ссылку')+' ↗</a>':'')+'<button type="button" class="pr" data-c="'+esc(t.id)+'">Отметить сделанным</button><button type="button" data-d="'+t.date+'">Показать день</button></div>'}
 function stats(){
   var now=Date.now(),td=todayS(),a=all(),op=a.filter(function(t){return!done[t.id]}),
     n1=op.filter(function(t){return t.date===td&&en(t)>=now}).length,n7=op.filter(function(t){return t.date>=td&&t.date<=addD(td,6)&&en(t)>=now}).length,
@@ -570,7 +588,7 @@ function list(){
     if(!dn&&!late){if(inw)foot='<span class="ft">Идёт сейчас · осталось '+dur(e-now)+'</span>';else if(e-now<864e5)foot='<span class="ft">Осталось '+dur((s!=null&&now<s?s:e)-now)+'</span>'}
     n++;
     out+='<div class="dl-it '+KC[t.kind]+(dn?' dn':'')+(late?' late':'')+'"><div class="bd"><div class="tm"><span>'+when(t)+'</span><span class="tg">'+(late?'Просрочено':KIND[t.kind])+'</span></div><div class="tt">'+esc(t.title)+'</div>'
-      +(t.course?'<div class="cr">'+esc(t.course)+'</div>':'')+foot
+      +(t.course?'<div class="cr">'+esc(t.course)+'</div>':'')+(t.link?'<a class="lk" href="'+esc(t.link)+'" target="_blank" rel="noopener">'+esc(t.linkText||'Открыть ссылку')+' ↗</a>':'')+foot
       +(t.note?(open[t.id]?'<div class="nt">'+esc(t.note)+'</div><button type="button" class="more" data-n="'+esc(t.id)+'">Свернуть</button>':'<button type="button" class="more" data-n="'+esc(t.id)+'">Подробнее</button>'):'')
       +'</div>'+(t.src==='me'?'<button type="button" class="rm" data-r="'+esc(t.id)+'" aria-label="Удалить">×</button>':'')+'<button type="button" class="cb" data-c="'+esc(t.id)+'" aria-label="Отметить">'+(dn?'✓':'')+'</button></div>'});
   close();

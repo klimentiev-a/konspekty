@@ -38,7 +38,7 @@ function hero(){
   el.className='dl-hero '+k+(e-now<36e5&&!inw?'':'');
   var dd=t.date===todayS()?'сегодня':(function(){var a=t.date.split('-');return+a[2]+' '+MG[+a[1]-1]})();
   el.innerHTML='<div class="dl-hl"><i></i>'+lab+'</div><div class="dl-hm"><div class="dl-ht"><b>'+esc(t.title)+'</b><span>'+dd+', '+when(t)+(t.course?' · '+esc(t.course):'')+'</span></div><div class="dl-hc"><b>'+cd+'</b><span>'+cap+'</span></div></div>'+pg
-    +'<div class="dl-hb"><button type="button" class="pr" data-c="'+esc(t.id)+'">Отметить сделанным</button><button type="button" data-d="'+t.date+'">Показать день</button></div>'}
+    +'<div class="dl-hb">'+(t.link?'<a class="lk" href="'+esc(t.link)+'" target="_blank" rel="noopener">'+esc(t.linkText||'Открыть ссылку')+' ↗</a>':'')+'<button type="button" class="pr" data-c="'+esc(t.id)+'">Отметить сделанным</button><button type="button" data-d="'+t.date+'">Показать день</button></div>'}
 function stats(){
   var now=Date.now(),td=todayS(),a=all(),op=a.filter(function(t){return!done[t.id]}),
     n1=op.filter(function(t){return t.date===td&&en(t)>=now}).length,n7=op.filter(function(t){return t.date>=td&&t.date<=addD(td,6)&&en(t)>=now}).length,
@@ -67,7 +67,7 @@ function list(){
     if(!dn&&!late){if(inw)foot='<span class="ft">Идёт сейчас · осталось '+dur(e-now)+'</span>';else if(e-now<864e5)foot='<span class="ft">Осталось '+dur((s!=null&&now<s?s:e)-now)+'</span>'}
     n++;
     out+='<div class="dl-it '+KC[t.kind]+(dn?' dn':'')+(late?' late':'')+'"><div class="bd"><div class="tm"><span>'+when(t)+'</span><span class="tg">'+(late?'Просрочено':KIND[t.kind])+'</span></div><div class="tt">'+esc(t.title)+'</div>'
-      +(t.course?'<div class="cr">'+esc(t.course)+'</div>':'')+foot
+      +(t.course?'<div class="cr">'+esc(t.course)+'</div>':'')+(t.link?'<a class="lk" href="'+esc(t.link)+'" target="_blank" rel="noopener">'+esc(t.linkText||'Открыть ссылку')+' ↗</a>':'')+foot
       +(t.note?(open[t.id]?'<div class="nt">'+esc(t.note)+'</div><button type="button" class="more" data-n="'+esc(t.id)+'">Свернуть</button>':'<button type="button" class="more" data-n="'+esc(t.id)+'">Подробнее</button>'):'')
       +'</div>'+(t.src==='me'?'<button type="button" class="rm" data-r="'+esc(t.id)+'" aria-label="Удалить">×</button>':'')+'<button type="button" class="cb" data-c="'+esc(t.id)+'" aria-label="Отметить">'+(dn?'✓':'')+'</button></div>'});
   close();
