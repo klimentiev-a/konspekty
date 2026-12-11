@@ -1,8 +1,8 @@
 /* Hub service worker.
-   Страницы и картинки — сразу из кэша (мгновенно), а в фоне проверяется новая версия; если она вышла — странице приходит сигнал «обновлено».
+   Страницы, скрипты и стили — сначала сеть (новая версия видна с первой загрузки), без сети или дольше 2,5 с — из кэша; картинки — из кэша с фоновым обновлением.
    Данные (*.json) — сначала сеть (свежие котировки и новости), если сеть не ответила за 4 с — из кэша.
    Шрифты Google и история цен с GitHub — из кэша с фоновым обновлением. */
-const V = 'hub-v455', STATIC = V + '-static', DATA = 'hub-data', EXT = 'hub-ext';
+const V = 'hub-v456', STATIC = V + '-static', DATA = 'hub-data', EXT = 'hub-ext';
 const CORE = ['./', 'index.html', 'artem.html', 'nastya.html', 'ucheba.html', 'finance.html', 'search.html', 'manifest.webmanifest', 'icon-192.png?v=31', 'apple-touch-icon.png?v=31'];
 
 // офлайн: страницы, библиотеки и данные карты/расписания/рынков кладём в кэш заранее
@@ -74,10 +74,22 @@ async function nf(ev, req, cacheName, ms) {
   const hit = await cache.match(key);
   const net = fetch(req, { cache: 'no-cache' }).then(async res => { if (res && res.ok) await cache.put(key, await stamp(res)); return res; });
   net.catch(() => {});
-  if (hit && req.cache !== 'no-store' && Date.now() - (+hit.headers.get('x-sw-time') || 0) < 10 * 60 * 1000) { ev.waitUntil(net.catch(() => {})); return hit; }
+  if (hit && req.cache !== 'no-store' && Date.now() - (+hit.headers.get('x-sw-time') || 0) < (/\/(learn|lectures)\//.test(u.pathname) ? 60 * 1000 : 10 * 60 * 1000)) { ev.waitUntil(net.catch(() => {})); return hit; }
   const timeout = new Promise(r => setTimeout(() => r(null), ms));
   const first = await Promise.race([net.catch(() => null), timeout]);
   if (first) return first;
+  if (hit) { ev.waitUntil(net.catch(() => {})); return hit; }
+  try { return await net; } catch (e) { return Response.error(); }
+}
+
+// страницы (HTML): сначала сеть — новая версия видна с первой загрузки; сеть не ответила за 2,5 с или офлайн — из кэша
+async function nfirst(ev, req, cacheName, ms) {
+  const cache = await caches.open(cacheName);
+  const net = fetch(req, { cache: 'no-cache' }).then(async res => { if (res && res.ok) await cache.put(req, res.clone()); return res; });
+  net.catch(() => {});
+  const first = await Promise.race([net.catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+  if (first && first.ok) return first;
+  const hit = await cache.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await caches.match('index.html') : null);
   if (hit) { ev.waitUntil(net.catch(() => {})); return hit; }
   try { return await net; } catch (e) { return Response.error(); }
 }
@@ -88,7 +100,9 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     if (/\.json$/.test(u.pathname)) { e.respondWith(nf(e, r, DATA, 1500)); return; }
-    e.respondWith(swr(e, r, STATIC, r.mode === 'navigate' || /\.html$|\/$/.test(u.pathname)));
+    if (r.mode === 'navigate' || /\.html$|\/$/.test(u.pathname)) { e.respondWith(nfirst(e, r, STATIC, 2500)); return; }
+    if (/\.js$|\.css$/.test(u.pathname)) { e.respondWith(nfirst(e, r, STATIC, 2500)); return; }
+    e.respondWith(swr(e, r, STATIC, false));
     return;
   }
   if (u.hostname === 'raw.githubusercontent.com' && /news-live\.json$/.test(u.pathname)) return;   // живая лента — всегда из сети, без кэша
