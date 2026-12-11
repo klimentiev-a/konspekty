@@ -422,12 +422,11 @@ html:root:root .ab .prose h3::before,html:root:root .ab .prose h3::after{content
 .askx{position:absolute;top:8px;right:10px;font-size:1.6rem;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer}
 #askq{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;background:transparent;color:inherit;resize:vertical}
 .askbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.askbtns button,.askall button{font:inherit;font-size:.92rem;padding:8px 12px;border-radius:9px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}
+.askbtns button{font:inherit;font-size:.92rem;padding:8px 12px;border-radius:9px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}
 .askbtns .askgo{background:var(--accent);border-color:var(--accent);color:#fff}
 .askn{font-size:.85rem;color:var(--muted);margin:.7em 0}
 .askit{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#ddd);font-size:.95rem}
 .askit button{background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer}
-.askall{font-size:.85rem;color:var(--muted)}
 .ask-ans{margin:.4em 0 1em;padding:.5em .8em;border:1px solid var(--line,#ddd);border-radius:10px}
 .ask-ans summary{cursor:pointer;font-size:.92rem;color:var(--accent)}
 .aqq{font-weight:600;margin:.7em 0 .2em}
@@ -1201,7 +1200,7 @@ html:root[data-skin=l] .prose h3{font-size:19.5px}
       <button class="ibtn" id="q-clear" type="button" aria-label="Очистить"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <nav class="subjects" id="subjects" aria-label="Предметы"></nav>
-    <div class="railfoot">Обновлено 11 дек, 21:02</div>
+    <div class="railfoot">Обновлено 11 дек, 21:04</div>
   </header>
   <main id="main">
     <div class="tabs" id="tabs" role="tablist" aria-label="Конспекты предмета" hidden></div>
@@ -1650,10 +1649,10 @@ function renderNote(n){
 }
 
 
-/* ---------- «Спросить» у раздела (11.12, Артём: «окошечко, чтоб к задаче задать вопрос и ты отвечал», без API) ----------
-   Кнопка «?» у заголовков h2/h3 открывает окно: вопрос + текст раздела собираются в запрос и открываются в Claude (claude.ai/new?q=),
-   полный запрос копируется в буфер. «Сохранить» кладёт вопрос в localStorage 'ask' (синхронизируется sync.js);
-   «Скопировать все вопросы» — чтобы прислать их Claude в чат. Ответы, которые Claude записал в asks.json, видны под заголовком. */
+/* ---------- «?» у раздела (11.12, Артём: «окошечко, чтоб к задаче задать вопрос и ты отвечал», без API) ----------
+   Кнопка «?» у заголовков h2/h3: вопрос сохраняется в localStorage 'ask' (синхронизируется sync.js в konspekty-sync).
+   Задача по расписанию раз в час (scripts/ask_pending.py) находит неотвеченные, Claude пишет ответы в asks.json;
+   ответы показываются под заголовком и в окне. */
 var ASK={ans:null,cur:null};
 function askList(){try{var a=JSON.parse(store('ask')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function askSave(a){store('ask',JSON.stringify(a))}
@@ -1661,11 +1660,6 @@ function askSec(h){
   var lv=+h.tagName[1],out=[],el=h.nextElementSibling;
   while(el&&!(/^H[1-6]$/.test(el.tagName)&&+el.tagName[1]<=lv)){if(!el.classList.contains('ask-ans'))out.push(el.innerText||el.textContent);el=el.nextElementSibling}
   return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
-}
-function askPrompt(c,q,lim){
-  var body=c.text.length>lim?c.text.slice(0,lim)+'…':c.text;
-  return 'Я студент 2 курса юрфака ВШЭ («Цифровой юрист»), готовлюсь к семинару. Предмет: '+c.subj+'. Конспект «'+c.note+'», раздел «'+c.sec+'».\n\nТекст раздела:\n'+body+
-    '\n\nМой вопрос: '+q+'\n\nОтветь юридически точно, но ясно и коротко, чтобы я мог ответить на семинаре: норма (статья), объяснение, пример. Практику приводи только реальную, с реквизитами; если не уверен — так и скажи.';
 }
 function askMark(prose,n){
   ASK.n=n;
@@ -1678,9 +1672,9 @@ function askAnswers(prose,n){
   function draw(){
     var A=ASK.ans||{};
     $$('h2,h3',prose).forEach(function(h){
-      var k=n.id+'|'+h.getAttribute('data-t'),list=A[k];if(!list||!list.length)return;
+      var k=n.id+'|'+h.getAttribute('data-t'),list=A[k]||[],wait=askList().filter(function(x){return x.id===n.id&&x.sec===h.getAttribute('data-t')&&!list.some(function(y){return y.t===x.t||y.q===x.q})});if(!list.length&&!wait.length)return;
       var d=document.createElement('details');d.className='ask-ans';
-      d.innerHTML='<summary>Вопросы и ответы ('+list.length+')</summary>'+list.map(function(x){return '<div class="aq"><p class="aqq">'+esc(x.q)+'</p><div class="aqa">'+marked.parse(x.a||'')+'</div></div>'}).join('');
+      d.innerHTML='<summary>'+(list.length?'Вопросы и ответы ('+list.length+')'+(wait.length?' · ждут ответа: '+wait.length:''):'Вопрос ждёт ответа ('+wait.length+')')+'</summary>'+list.map(function(x){return '<div class="aq"><p class="aqq">'+esc(x.q)+'</p><div class="aqa">'+marked.parse(x.a||'')+'</div></div>'}).join('')+wait.map(function(x){return '<div class="aq"><p class="aqq">'+esc(x.q)+'</p><p class="askn">Ждёт ответа.</p></div>'}).join('');if(list.length)d.open=true;
       h.parentNode.insertBefore(d,h.nextSibling);
     });
   }
@@ -1691,29 +1685,28 @@ function askOpen(h){
   var n=ASK.n||{},s=n.subject||{};
   ASK.cur={id:n.id,sec:h.getAttribute('data-t'),note:n.title||'',subj:s.name||'',text:askSec(h)};
   var m=$('#askm');
-  if(!m){m=document.createElement('div');m.id='askm';m.className='askm';m.innerHTML='<div class="askbg" data-askx></div><div class="askp" role="dialog" aria-modal="true" aria-labelledby="askt"><button type="button" class="askx" data-askx aria-label="Закрыть">×</button><p class="askk">Вопрос по разделу</p><h3 id="askt"></h3><textarea id="askq" rows="4" placeholder="Например: почему здесь соисполнитель, а не пособник?"></textarea><div class="askbtns"><button type="button" class="askgo" data-askgo>Спросить Claude</button><button type="button" data-asksave>Сохранить вопрос</button><button type="button" data-askcopy>Скопировать</button></div><p class="askn" id="askn"></p><div id="askmine"></div></div>';document.body.appendChild(m)}
-  $('#askt').textContent=ASK.cur.sec;$('#askq').value='';$('#askn').textContent='«Спросить Claude» откроет новый чат с текстом раздела и вопросом; полный запрос ещё и скопируется — если чат открылся без него, вставьте (Ctrl+V).';
+  if(!m){m=document.createElement('div');m.id='askm';m.className='askm';m.innerHTML='<div class="askbg" data-askx></div><div class="askp" role="dialog" aria-modal="true" aria-labelledby="askt"><button type="button" class="askx" data-askx aria-label="Закрыть">×</button><p class="askk">Вопрос по разделу</p><h3 id="askt"></h3><textarea id="askq" rows="4" placeholder="Например: почему здесь соисполнитель, а не пособник?"></textarea><div class="askbtns"><button type="button" class="askgo" data-asksave>Задать вопрос</button></div><p class="askn" id="askn"></p><div id="askmine"></div></div>';document.body.appendChild(m)}
+  $('#askt').textContent=ASK.cur.sec;$('#askq').value='';$('#askn').textContent='Ответ появится здесь, под заголовком раздела. Вопросы проверяются каждый час.';
   askMine();m.classList.add('on');document.documentElement.classList.add('askopen');setTimeout(function(){$('#askq').focus()},30);
 }
 function askMine(){
-  var c=ASK.cur,all=askList(),mine=all.filter(function(x){return x.id===c.id&&x.sec===c.sec});
-  $('#askmine').innerHTML=(mine.length?'<p class="askk">Сохранённые вопросы к разделу</p>'+mine.map(function(x){return '<div class="askit"><span>'+esc(x.q)+'</span><button type="button" data-askdel="'+x.t+'" aria-label="Удалить">×</button></div>'}).join(''):'')+
-    (all.length?'<p class="askall"><button type="button" data-askall>Скопировать все сохранённые вопросы ('+all.length+')</button> — пришлите их Claude в чат, ответы появятся на сайте под разделами.</p>':'');
+  var c=ASK.cur,A=(ASK.ans||{})[c.id+'|'+c.sec]||[],mine=askList().filter(function(x){return x.id===c.id&&x.sec===c.sec});
+  function ans(x){for(var i=0;i<A.length;i++)if(A[i].t===x.t||A[i].q===x.q)return A[i];return null}
+  var h=A.length?'<p class="askk">Ответы</p>'+A.map(function(x){return '<div class="aq"><p class="aqq">'+esc(x.q)+'</p><div class="aqa">'+marked.parse(x.a||'')+'</div></div>'}).join(''):'';
+  var wait=mine.filter(function(x){return !ans(x)});
+  if(wait.length)h+='<p class="askk">Ждут ответа</p>'+wait.map(function(x){return '<div class="askit"><span>'+esc(x.q)+'</span><button type="button" data-askdel="'+x.t+'" aria-label="Удалить вопрос">×</button></div>'}).join('');
+  $('#askmine').innerHTML=h;
 }
+function askRedraw(){var pr=$('.prose',view);if(!pr||!ASK.n)return;$$('.ask-ans',pr).forEach(function(x){x.remove()});askAnswers(pr,ASK.n)}
 function askClose(){var m=$('#askm');if(m)m.classList.remove('on');document.documentElement.classList.remove('askopen')}
-function askCopy(t){function fb(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}try{navigator.clipboard.writeText(t).catch(fb)}catch(e){fb()}}
 document.addEventListener('click',function(e){
   var t=e.target;if(!t.closest)return;
   var b=t.closest('[data-ask]');if(b){e.preventDefault();e.stopPropagation();askOpen(b.closest('h2,h3'));return}
   if(!ASK.cur||!t.closest('#askm'))return;
-  var q=($('#askq')||{}).value||'';q=q.trim();
+  var q=(($('#askq')||{}).value||'').trim();
   if(t.closest('[data-askx]')){askClose();return}
-  if(t.closest('[data-askgo]')){if(!q){$('#askq').focus();return}
-    askCopy(askPrompt(ASK.cur,q,20000));window.open('https://claude.ai/new?q='+encodeURIComponent(askPrompt(ASK.cur,q,1800)),'_blank','noopener');$('#askn').textContent='Открыл Claude в новой вкладке, полный запрос в буфере обмена.';return}
-  if(t.closest('[data-askcopy]')){if(!q){$('#askq').focus();return}askCopy(askPrompt(ASK.cur,q,20000));$('#askn').textContent='Скопировано: вставьте в любой чат с Claude.';return}
-  if(t.closest('[data-asksave]')){if(!q){$('#askq').focus();return}var a=askList();a.push({id:ASK.cur.id,note:ASK.cur.note,sec:ASK.cur.sec,q:q,t:Date.now()});askSave(a);$('#askq').value='';$('#askn').textContent='Сохранено.';askMine();return}
-  var d=t.closest('[data-askdel]');if(d){askSave(askList().filter(function(x){return String(x.t)!==d.getAttribute('data-askdel')}));askMine();return}
-  if(t.closest('[data-askall]')){var all=askList();askCopy('Ответь на мои вопросы по конспектам Хаба и запиши ответы на сайт (asks.json):\n\n'+all.map(function(x,i){return (i+1)+'. ['+x.id+' — '+x.note+' → '+x.sec+']\n'+x.q}).join('\n\n'));$('#askn').textContent='Все вопросы скопированы — пришлите их Claude в чат.';return}
+  if(t.closest('[data-asksave]')){if(!q){$('#askq').focus();return}var a=askList();a.push({id:ASK.cur.id,note:ASK.cur.note,sec:ASK.cur.sec,q:q,t:Date.now()});askSave(a);$('#askq').value='';$('#askn').textContent='Вопрос сохранён. Ответ появится здесь в течение часа.';askMine();askRedraw();return}
+  var d=t.closest('[data-askdel]');if(d){askSave(askList().filter(function(x){return String(x.t)!==d.getAttribute('data-askdel')}));askMine();askRedraw();return}
 },true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.documentElement.classList.contains('askopen'))askClose()});
 
