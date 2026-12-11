@@ -122,8 +122,13 @@ def parse(page):
 def main():
     today = datetime.date.today()
     monday = today - datetime.timedelta(days=today.weekday())
+    nweeks = 26  # эта неделя и ещё 25 вперёд (~полгода)
+    if os.environ.get("SCHED_FROM"):  # разовая догрузка прошлых недель: SCHED_FROM=2026-09-01 → недели с этой даты до сегодняшней
+        d0 = datetime.date.fromisoformat(os.environ["SCHED_FROM"])
+        monday = d0 - datetime.timedelta(days=d0.weekday())
+        nweeks = (today - monday).days // 7 + 1
     lessons, ok = [], 0
-    for w in range(26):  # эта неделя и ещё 25 вперёд (~полгода)
+    for w in range(nweeks):
         a = monday + datetime.timedelta(days=7 * w)
         b = a + datetime.timedelta(days=6)
         try:
