@@ -282,6 +282,27 @@ html:root:root .ab .prose h3::before,html:root:root .ab .prose h3::after{content
 .bm-row i{display:block;margin-top:2px;font:400 13px/1.4 var(--sans);font-style:normal;color:var(--muted)}
 .bm-row button{width:34px;height:34px;color:var(--faint);font-size:21px;line-height:1}
 .bm-row button:hover{color:var(--accent)}
+.askb{margin-left:.3em;padding:0 .35em;font:inherit;font-size:.6em;line-height:1.3;color:var(--muted);opacity:.7;vertical-align:.15em;cursor:pointer;background:none;border:1px solid currentColor;border-radius:999px}
+.askb:hover,.askb:focus-visible{opacity:1;color:var(--accent)}
+.askm{position:fixed;inset:0;z-index:60;display:none}.askm.on{display:block}
+.askbg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.askp{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(680px,100%);max-height:88vh;overflow:auto;background:var(--bg,#fff);color:var(--ink,inherit);border:1px solid var(--line,#ccc);border-radius:14px 14px 0 0;padding:18px 18px 22px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media(min-width:760px){.askp{bottom:auto;top:10vh;border-radius:14px}}
+.askp h3{margin:.1em 2em .6em 0;font-size:1.1rem}
+.askk{margin:0;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.askx{position:absolute;top:8px;right:10px;font-size:1.6rem;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer}
+#askq{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;background:transparent;color:inherit;resize:vertical}
+.askbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.askbtns button,.askall button{font:inherit;font-size:.92rem;padding:8px 12px;border-radius:9px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}
+.askbtns .askgo{background:var(--accent);border-color:var(--accent);color:#fff}
+.askn{font-size:.85rem;color:var(--muted);margin:.7em 0}
+.askit{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#ddd);font-size:.95rem}
+.askit button{background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.askall{font-size:.85rem;color:var(--muted)}
+.ask-ans{margin:.4em 0 1em;padding:.5em .8em;border:1px solid var(--line,#ddd);border-radius:10px}
+.ask-ans summary{cursor:pointer;font-size:.92rem;color:var(--accent)}
+.aqq{font-weight:600;margin:.7em 0 .2em}
+html.askopen{overflow:hidden}
 .bm{margin-left:.45em;padding:0 .2em;font:inherit;font-size:.72em;line-height:1;color:var(--faint);opacity:.55;vertical-align:.08em;cursor:pointer;background:none;border:0}
 .bm:hover,.bm.on{opacity:1;color:var(--accent)}
 .prose{zoom:var(--fz,1)}
@@ -1496,7 +1517,76 @@ function renderNote(n){
   treeMark(prose);
   if(/^python/.test(n.id))pywMark(prose);
   if(typeof termMark==='function')termMark(prose);
+  askMark(prose,n);
 }
+
+
+/* ---------- «Спросить» у раздела (11.12, Артём: «окошечко, чтоб к задаче задать вопрос и ты отвечал», без API) ----------
+   Кнопка «?» у заголовков h2/h3 открывает окно: вопрос + текст раздела собираются в запрос и открываются в Claude (claude.ai/new?q=),
+   полный запрос копируется в буфер. «Сохранить» кладёт вопрос в localStorage 'ask' (синхронизируется sync.js);
+   «Скопировать все вопросы» — чтобы прислать их Claude в чат. Ответы, которые Claude записал в asks.json, видны под заголовком. */
+var ASK={ans:null,cur:null};
+function askList(){try{var a=JSON.parse(store('ask')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function askSave(a){store('ask',JSON.stringify(a))}
+function askSec(h){
+  var lv=+h.tagName[1],out=[],el=h.nextElementSibling;
+  while(el&&!(/^H[1-6]$/.test(el.tagName)&&+el.tagName[1]<=lv)){if(!el.classList.contains('ask-ans'))out.push(el.innerText||el.textContent);el=el.nextElementSibling}
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function askPrompt(c,q,lim){
+  var body=c.text.length>lim?c.text.slice(0,lim)+'…':c.text;
+  return 'Я студент 2 курса юрфака ВШЭ («Цифровой юрист»), готовлюсь к семинару. Предмет: '+c.subj+'. Конспект «'+c.note+'», раздел «'+c.sec+'».\n\nТекст раздела:\n'+body+
+    '\n\nМой вопрос: '+q+'\n\nОтветь юридически точно, но ясно и коротко, чтобы я мог ответить на семинаре: норма (статья), объяснение, пример. Практику приводи только реальную, с реквизитами; если не уверен — так и скажи.';
+}
+function askMark(prose,n){
+  ASK.n=n;
+  $$('h2,h3',prose).forEach(function(h){
+    var b=document.createElement('button');b.type='button';b.className='askb';b.setAttribute('data-ask','');b.setAttribute('aria-label','Задать вопрос по разделу');b.title='Задать вопрос по разделу';b.textContent='?';h.appendChild(b);
+  });
+  askAnswers(prose,n);
+}
+function askAnswers(prose,n){
+  function draw(){
+    var A=ASK.ans||{};
+    $$('h2,h3',prose).forEach(function(h){
+      var k=n.id+'|'+h.getAttribute('data-t'),list=A[k];if(!list||!list.length)return;
+      var d=document.createElement('details');d.className='ask-ans';
+      d.innerHTML='<summary>Вопросы и ответы ('+list.length+')</summary>'+list.map(function(x){return '<div class="aq"><p class="aqq">'+esc(x.q)+'</p><div class="aqa">'+marked.parse(x.a||'')+'</div></div>'}).join('');
+      h.parentNode.insertBefore(d,h.nextSibling);
+    });
+  }
+  if(ASK.ans)return draw();
+  fetch('asks.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).then(function(j){ASK.ans=j||{};if(prose.isConnected)draw()}).catch(function(){ASK.ans={}});
+}
+function askOpen(h){
+  var n=ASK.n||{},s=n.subject||{};
+  ASK.cur={id:n.id,sec:h.getAttribute('data-t'),note:n.title||'',subj:s.name||'',text:askSec(h)};
+  var m=$('#askm');
+  if(!m){m=document.createElement('div');m.id='askm';m.className='askm';m.innerHTML='<div class="askbg" data-askx></div><div class="askp" role="dialog" aria-modal="true" aria-labelledby="askt"><button type="button" class="askx" data-askx aria-label="Закрыть">×</button><p class="askk">Вопрос по разделу</p><h3 id="askt"></h3><textarea id="askq" rows="4" placeholder="Например: почему здесь соисполнитель, а не пособник?"></textarea><div class="askbtns"><button type="button" class="askgo" data-askgo>Спросить Claude</button><button type="button" data-asksave>Сохранить вопрос</button><button type="button" data-askcopy>Скопировать</button></div><p class="askn" id="askn"></p><div id="askmine"></div></div>';document.body.appendChild(m)}
+  $('#askt').textContent=ASK.cur.sec;$('#askq').value='';$('#askn').textContent='«Спросить Claude» откроет новый чат с текстом раздела и вопросом; полный запрос ещё и скопируется — если чат открылся без него, вставьте (Ctrl+V).';
+  askMine();m.classList.add('on');document.documentElement.classList.add('askopen');setTimeout(function(){$('#askq').focus()},30);
+}
+function askMine(){
+  var c=ASK.cur,all=askList(),mine=all.filter(function(x){return x.id===c.id&&x.sec===c.sec});
+  $('#askmine').innerHTML=(mine.length?'<p class="askk">Сохранённые вопросы к разделу</p>'+mine.map(function(x){return '<div class="askit"><span>'+esc(x.q)+'</span><button type="button" data-askdel="'+x.t+'" aria-label="Удалить">×</button></div>'}).join(''):'')+
+    (all.length?'<p class="askall"><button type="button" data-askall>Скопировать все сохранённые вопросы ('+all.length+')</button> — пришлите их Claude в чат, ответы появятся на сайте под разделами.</p>':'');
+}
+function askClose(){var m=$('#askm');if(m)m.classList.remove('on');document.documentElement.classList.remove('askopen')}
+function askCopy(t){function fb(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(x){}a.remove()}try{navigator.clipboard.writeText(t).catch(fb)}catch(e){fb()}}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t.closest)return;
+  var b=t.closest('[data-ask]');if(b){e.preventDefault();e.stopPropagation();askOpen(b.closest('h2,h3'));return}
+  if(!ASK.cur||!t.closest('#askm'))return;
+  var q=($('#askq')||{}).value||'';q=q.trim();
+  if(t.closest('[data-askx]')){askClose();return}
+  if(t.closest('[data-askgo]')){if(!q){$('#askq').focus();return}
+    askCopy(askPrompt(ASK.cur,q,20000));window.open('https://claude.ai/new?q='+encodeURIComponent(askPrompt(ASK.cur,q,1800)),'_blank','noopener');$('#askn').textContent='Открыл Claude в новой вкладке, полный запрос в буфере обмена.';return}
+  if(t.closest('[data-askcopy]')){if(!q){$('#askq').focus();return}askCopy(askPrompt(ASK.cur,q,20000));$('#askn').textContent='Скопировано: вставьте в любой чат с Claude.';return}
+  if(t.closest('[data-asksave]')){if(!q){$('#askq').focus();return}var a=askList();a.push({id:ASK.cur.id,note:ASK.cur.note,sec:ASK.cur.sec,q:q,t:Date.now()});askSave(a);$('#askq').value='';$('#askn').textContent='Сохранено.';askMine();return}
+  var d=t.closest('[data-askdel]');if(d){askSave(askList().filter(function(x){return String(x.t)!==d.getAttribute('data-askdel')}));askMine();return}
+  if(t.closest('[data-askall]')){var all=askList();askCopy('Ответь на мои вопросы по конспектам Хаба и запиши ответы на сайт (asks.json):\n\n'+all.map(function(x,i){return (i+1)+'. ['+x.id+' — '+x.note+' → '+x.sec+']\n'+x.q}).join('\n\n'));$('#askn').textContent='Все вопросы скопированы — пришлите их Claude в чат.';return}
+},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.documentElement.classList.contains('askopen'))askClose()});
 
 /* ---------- калькулятор оценки ---------- */
 var CR_FLOOR='Округляется только итоговая оценка, в меньшую сторону.',CR_NONE='Правило округления в программе не указано, считаю по обычным правилам: 3,49 → 3, 3,50 → 4.';
