@@ -11,6 +11,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Скачать недостающие статьи
         run: python3 src/laws/build_laws.py 2>&1 | tail -n 400
+      - name: Пункты Пленума ВС № 25
+        run: python3 src/laws/build_plenum.py 2>&1 | tail -n 40 || true
       - name: Сохранить в main
         run: |
           git config user.name "laws-bot"; git config user.email "laws-bot@users.noreply.github.com"
