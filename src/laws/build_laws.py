@@ -103,6 +103,17 @@ def parse_article(page):
         if not t or t.startswith(DROP) or re.fullmatch(r'\(.*\)', t):
             continue
         paras.append(t)
+    # блок КонсультантПлюс «Перспективы и риски споров… Ситуации, связанные со ст. N» перед текстом статьи — не закон (12.12.2026)
+    if paras and paras[0].startswith('Перспективы и риски'):
+        i = 1
+        while i < len(paras) and re.match(r'^(- |Арбитражные споры:|Споры в суде общей юрисдикции:)', paras[i]):
+            i += 1
+        paras = paras[i:]
+    # то же без заголовка: список вопросов «- …», «- Все вопросы по ст. N» перед текстом статьи (12.12.2026); текст статьи с «- » не начинается
+    i = 0
+    while i < len(paras) - 1 and paras[i].startswith('- '):
+        i += 1
+    paras = paras[i:]
     return {'t': title, 'p': paras}
 
 def toc(doc):
