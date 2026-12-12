@@ -31,6 +31,8 @@ jobs:
           cache: pip
           cache-dependency-path: fin2-export/requirements.txt
       - run: pip install -q -r fin2-export/requirements.txt
+      - name: Сертификаты Минцифры (iss.moex.com)
+        run: bash scripts/ru_ca.sh
       - name: Состояние прошлого запуска (ветка fin2-data)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

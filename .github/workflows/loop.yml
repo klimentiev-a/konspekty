@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q trafilatura || true
+      - name: Сертификаты Минцифры (iss.moex.com)
+        run: bash scripts/ru_ca.sh
       - name: Обновлять каждый час
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

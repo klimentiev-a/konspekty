@@ -15,7 +15,7 @@ python3 update_extra.py   || echo "::warning::update_extra.py завершилс
 python3 update_fxhist.py  || echo "::warning::история курсов не обновилась"
 if [ "${SCHED:-0}" = 1 ] && [ -f update_schedule.py ]; then python3 update_schedule.py || echo "::warning::расписание не обновилось"; fi
 
-FILES="markets.json fxhist.json news.json news_text.json news_text_arch.json schedule.json schedule_debug.txt corp_cal.json fin.json digest.json digest_hist.json extra_debug.txt"
+FILES="markets.json fxhist.json news.json news_text.json news_text_arch.json schedule.json schedule_debug.txt corp_cal.json fin.json digest.json digest_hist.json extra_debug.txt scripts/ca"
 EXIST=""; for f in $FILES; do [ -e "$f" ] && EXIST="$EXIST $f"; done   # git add падает целиком, если указан несуществующий файл
 CH=$(git status --porcelain -- $EXIST 2>/dev/null)
 if [ -n "$CH" ]; then
