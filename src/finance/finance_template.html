@@ -654,6 +654,9 @@ p.why{padding:11px 15px;border-radius:10px;background:var(--rail);border-left:3p
 
 .sub1{margin-top:14px;align-items:center;overflow:visible;flex-wrap:wrap}
 .sub1 .chip{flex:none}
+.sub2{margin-top:8px}.sub2 .chip{flex:none;font-size:13px;padding:6px 12px;min-height:0}.sub2 .chip.ext{border-style:dashed;color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;font:500 13.5px/1.3 var(--sans)}.jump a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--faint);cursor:pointer}.jump a:hover{color:var(--fg)}.jump b{font-weight:600;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;align-self:center}
+.lead2{margin:14px 0 0;color:var(--muted);font-size:14.5px;line-height:1.5;max-width:70ch}
 details.more{position:relative;flex:none}details.more>summary{list-style:none;cursor:pointer}details.more>summary::-webkit-details-marker{display:none}details.more>summary.dim{opacity:.7}
 .morep{position:absolute;left:0;top:calc(100% + 6px);z-index:40;min-width:240px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.18)}
 .morep a{display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--fg);font:500 14.5px/1.3 var(--sans)}.morep a small{font:400 12px/1.3 var(--sans);color:var(--faint)}.morep a:hover,.morep a.on{background:var(--rail)}
@@ -704,11 +707,11 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;text-renderi
     <button class="ibtn" id="b-theme" type="button" aria-label="Сменить тему"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></button>
   </div>
   <div class="search" id="search"><input id="q" type="search" placeholder="Поиск: слово или формула (WACC, FV=PV*(1+r))" autocomplete="off" enterkeyhint="search" aria-label="Поиск по справочнику"></div>
-  <nav class="sw" id="sw"><a href="#learn" data-s="learn">Учебник</a><a href="#markets" data-s="markets">Рынок</a><a href="lectures.html" class="out" title="Презентации по отраслям, сделкам и моделям">Презентации →</a><a href="fin2/index.html" class="out" title="Облигации и акции: скринер, карточки выпусков">Облигации →</a><a href="artem.html" class="out" title="На главную">Главная →</a></nav>
+  <nav class="sw" id="sw"><a href="#learn" data-s="learn">Учебник</a><a href="#markets" data-s="markets">Рынок</a><a href="lectures.html" class="out" title="Презентации по отраслям, сделкам и моделям">Презентации →</a><a href="fin2/index.html" class="out" title="Полные скринеры облигаций и акций, карточки выпусков и эмитентов">Скринеры →</a><a href="artem.html" class="out" title="На главную">Главная →</a></nav>
 </header>
 <div id="prog"></div><button id="totop" type="button" aria-label="Наверх" hidden>↑</button>
 <main id="view"></main>
-<nav class="bnav" id="bnav" aria-label="Разделы"><a href="#learn" data-s="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h9"/></svg><span>Учебник</span></a><a href="#markets" data-s="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg><span>Рынок</span></a><a href="fin2/index.html" data-s="fin2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 12h8"/><path d="M8 9h4"/><path d="M8 15h6"/></svg><span>Облигации</span></a><a href="artem.html" data-s="hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a></nav>
+<nav class="bnav" id="bnav" aria-label="Разделы"><a href="#learn" data-s="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h9"/></svg><span>Учебник</span></a><a href="#markets" data-s="markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg><span>Рынок</span></a><a href="fin2/index.html" data-s="fin2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 12h8"/><path d="M8 9h4"/><path d="M8 15h6"/></svg><span>Скринеры</span></a><a href="artem.html" data-s="hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a></nav>
 <div id="tip" hidden></div>
 <!--DATA-->
 <!--MARKED-->
@@ -1231,11 +1234,19 @@ var SUBS=[['summary','Сегодня'],['ru','Россия'],['fx','Валюты
 var SLBL={};SUBS.forEach(function(s){SLBL[s[0]]=s[1]});
 /* одна строка: 5 главных разделов + «Ещё» со всем остальным; открытый раздел из «Ещё» показывается отдельным чипом */
 var MAIN_SUBS=['summary','ru','fx','us','news'],MORE_SUBS=SUBS.map(function(x){return x[0]}).filter(function(k){return MAIN_SUBS.indexOf(k)<0});
+/* навигация рынка (12.12.2026): пять разделов вместо девяти вкладок; внутри раздела — подвкладки и ссылки на скринеры */
+var GROUPS=[['Сегодня',['summary']],['Россия',['ru']],['Мир',['us','fx','crypto']],['Облигации',['bonds','risk']],['Новости и календарь',['news','cal']]];
+var SUB2={ru:'Акции и компании',us:'Акции и индексы',fx:'Валюты',crypto:'Крипта',bonds:'Рынок и подбор',risk:'Риск и доходность',news:'Новости',cal:'Календарь'};
+var GEXT={'Россия':[['fin2/akcii.html#screener','Скринер акций ↗'],['fin2/akcii.html#funds','Фонды ↗']],'Облигации':[['fin2/index.html#screener','Полный скринер ↗'],['fin2/index.html#auctions','Аукционы ОФЗ ↗'],['emitent.html','Эмитенты ↗']]};
 function subnav(){
-  return '<nav class="sub sub1" aria-label="Разделы рынков">'+SUBS.map(function(x){return '<a class="chip'+(x[0]===cur?' on':'')+'" href="#markets/'+x[0]+'">'+x[1]+'</a>'}).join('')+'</nav>'}
+  var g=GROUPS.filter(function(x){return x[1].indexOf(cur)>=0})[0]||GROUPS[0],ext=GEXT[g[0]]||[];
+  var h='<nav class="sub sub1" aria-label="Разделы рынка">'+GROUPS.map(function(x){return '<a class="chip'+(x===g?' on':'')+'" href="#markets/'+x[1][0]+'">'+x[0]+'</a>'}).join('')+'</nav>';
+  if(g[1].length>1||ext.length)h+='<nav class="sub sub2" aria-label="'+g[0]+'">'+g[1].map(function(k){return '<a class="chip'+(k===cur?' on':'')+'" href="#markets/'+k+'">'+SUB2[k]+'</a>'}).join('')+ext.map(function(x){return '<a class="chip ext" href="'+x[0]+'">'+x[1]+'</a>'}).join('')+'</nav>';
+  return h}
 function subScroll(){var n=view.querySelector('.sub1'),a=n&&n.querySelector('.chip.on');if(a)n.scrollLeft=Math.max(0,a.offsetLeft-n.clientWidth/2+a.offsetWidth/2)}
 var MORE_HINT={week:'кто вырос и упал за 5 дней',crypto:'монеты, курс к рублю',bonds:'ОФЗ, кривая, калькулятор',fx:'курсы ЦБ и биржи',macro:'ставка, инфляция, КБД',divs:'даты отсечек',events:'что двигало рынок за год',cal:'ЦБ, ФРС, отчёты'};
 document.addEventListener('click',function(e){var m=document.querySelector('details.more[open]');if(m&&!e.target.closest('details.more'))m.open=false});
+document.addEventListener('click',function(e){var j=e.target.closest&&e.target.closest('[data-jump]');if(!j)return;e.preventDefault();var el=document.getElementById(j.getAttribute('data-jump'));if(!el)return;var d=el.querySelector('details.fold');if(d)d.open=true;window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-84),behavior:'smooth'})});
 function status(key,label){
   var t=M.t[key],e=M.err[key],cls,txt;
   if(t instanceof Date){cls='live';txt=label+': обновлено <span data-ago="'+t.getTime()+'">'+ago(t.getTime())+'</span>'}
@@ -1419,11 +1430,12 @@ function hvMove(svg,e){
 document.addEventListener('pointermove',function(e){var sv=e.target.closest&&e.target.closest('svg.chart[data-hv]');if(sv)hvMove(sv,e);else if(HVT&&HVT.style.display==='block'){HVT.style.display='none';[].forEach.call(document.querySelectorAll('svg.chart .hvl,svg.chart .hvp'),function(n){n.remove()})}});
 document.addEventListener('pointerdown',function(e){var sv=e.target.closest&&e.target.closest('svg.chart[data-hv]');if(sv)hvMove(sv,e)});
 function vBonds(){
-  var h=vMine()+'<div id="pk-slot"></div><div id="bx-slot"></div><div id="pf-slot"></div>'+vScatter()+'<div class="sect"><div class="box" id="b-curve">'+kbdBox()+'</div></div>';
+  var J=[['bn-mine','Рынок по рейтингам'],['pk-slot','Подбор выпусков'],['bx-slot','Разбор выпуска'],['pf-slot','Мой портфель'],['sc-root','Карта выпусков'],['b-curve','Кривая ОФЗ'],['bn-plc','Размещения'],['bn-news','Новости']];
+  var h='<p class="lead2">Всё про рублёвые облигации на одной странице, сверху вниз: рынок целиком → подбор → разбор выпуска → свой портфель. История доходностей и дефолтов — во вкладке «Риск и доходность».</p><div class="jump"><b>На странице</b>'+J.map(function(x){return '<a data-jump="'+x[0]+'">'+x[1]+'</a>'}).join('')+'</div>';
+  h+='<div id="bn-mine">'+vMine()+'</div><div id="pk-slot"></div><div id="bx-slot"></div><div id="pf-slot"></div>'+vScatter()+'<div class="sect"><div class="box" id="b-curve">'+kbdBox()+'</div></div>';
   var ix=M.idx||{};if(ix.RGBI||ix.RUCBICP)h+='<div class="sect"><div class="tiles">'+(ix.RGBI?tileL('#markets/idx/RGBI','RGBI (гособлигации, цены)',nf(ix.RGBI.v,2),pct(ix.RGBI.ch)):'')+(ix.RUCBICP?tileL('#markets/idx/RUCBICP','Корпоративные облигации',nf(ix.RUCBICP.v,2),pct(ix.RUCBICP.ch)):'')+tile('ОФЗ 1 год',nf(kbdAt(1),2)+'%','КБД')+tile('ОФЗ 10 лет',nf(kbdAt(10),2)+'%','наклон 10л−1г: '+nf(kbdAt(10)-kbdAt(1),2)+' п.п.')+'</div></div>';
-  h+='<div class="sect"><a class="hm-resume" href="fin2/index.html#screener"><small>Выпуски, доходности, рейтинги</small><b>Скринер облигаций и карточки выпусков → раздел «Облигации и акции»</b></a></div>';
-  h+='<div class="sect">'+fold('plc','Размещения облигаций',vPlc())+'</div>';
-  return h+secNews('bonds','Новости об облигациях и ставках',8);
+  h+='<div class="sect" id="bn-plc">'+fold('plc','Размещения облигаций',vPlc())+'</div>';
+  return h+'<div id="bn-news">'+secNews('bonds','Новости об облигациях и ставках',8)+'</div>';
 }
 /* ---- «Риск и доходность»: аналитика рублёвых облигаций за 10 лет (данные: S.risk, src/rynok/bonds10.json) ---- */
 var RKS={lgd:80,pd:'1'},RK_SH=[0,-4,-8];
@@ -2408,7 +2420,7 @@ function vFXT(){
   var rows=Object.keys(V).map(function(c){var r=fxRate(c),m=ret(c,30);return {c:c,n:V[c].Name,nom:V[c].Nominal,v:V[c].Value,ch:(r.v/r.p-1)*100,m:m}});
   var cols=[{k:'c',t:'Валюта',cls:'nm',f:function(r){return '<b>'+r.c+'</b><i>'+esc(r.n)+'</i>'}},{k:'nom',t:'За',num:1,f:function(r){return r.nom}},{k:'v',t:'Курс ЦБ, ₽',num:1,f:function(r){return nf(r.v,4)}},{k:'ch',t:'За день',num:1,f:function(r){return pct(r.ch)}}];
   if(H)cols.push({k:'m',t:'30 дн.',num:1,f:function(r){return r.m==null?'—':pct(r.m,1)}});
-  h+='<div class="sect"><h2>Все валюты ЦБ</h2>'+table('fxall',cols,rows)+'</div>';
+  h+='<div class="sect">'+fold('fxall','Все валюты ЦБ',table('fxall',cols,rows))+'</div>';
   h+='<p class="sect note">Официальный курс ЦБ на '+new Date(j.Date).toLocaleDateString('ru-RU')+' (устанавливается на следующий день после торгов). Источник: cbr-xml-daily.ru (зеркало данных ЦБ). Это не торговые котировки: обменные пункты и банки берут свою маржу.</p>';
   return h+secNews('fx','Новости о валютах',10);
 }
@@ -2521,7 +2533,7 @@ function vMacro(){
   var pts=kr.map(function(r){var d=new Date(r[0]);return [d.getTime(),r[1],r[0]]});
   h+='<div class="sect"><div class="box"><h2 style="margin:0">Ключевая ставка ЦБ</h2>'+svgLine(pts,{label:'Ключевая ставка',step:1,xl:function(p,i){var d=new Date(p[0]);return (i%3===0||i===pts.length-1)?(d.getMonth()+1+'.'+String(d.getFullYear()).slice(2)):''},y0:12})+'<p class="note">Решения совета директоров ЦБ: ставка не менялась между датами. Источник: cbr.ru.</p></div></div>';
   h+='<p class="note">Кривая ОФЗ, доходности облигаций по рейтингам и подбор выпусков — во вкладке <a href="#markets/bonds">«Облигации»</a>. Курсы валют — во вкладке <a href="#markets/fx">«Валюты»</a>.</p>';
-  if(up.length)h+='<div class="sect"><h2>Ближайшие события</h2>'+up.map(evRow).join('')+'<p class="note"><a href="#markets/cal">Весь календарь →</a></p></div>';
+  if(up.length)h+='<p class="note">Ближайшие события (заседания ЦБ, статистика) — в <a href="#markets/cal">календаре →</a></p>';
   return h+'<div class="sect"><p class="note">Инфляция и ставка — статические данные сайта на дату выше (обновляются вручную после публикации), курсы, индексы и кривая ОФЗ — живые с ЦБ и Мосбиржи. Нефть Brent пока не подключена: у открытых источников нет стабильного бесплатного API.</p></div>'}
 
 /* события компаний */

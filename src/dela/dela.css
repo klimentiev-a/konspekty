@@ -85,3 +85,21 @@
 }
 
 .dl-sep{margin:22px 2px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+
+/* 12.12.2026: прошедшее свёрнуто, события после конца — «Прошло» */
+.dl-it.gone{--k:var(--faint);opacity:.62;box-shadow:none}
+.dl-sep{margin:26px 2px 0;font:600 12px/1.2 inherit;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);opacity:1;display:flex;align-items:center;gap:12px}
+.dl-sep::after{content:'';flex:1;height:1px;background:var(--line)}
+.dl-sep+.dl-day{margin-top:12px}
+.dl-past{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}
+.dl-past>summary{cursor:pointer;list-style:none;padding:12px 2px;color:var(--muted);font-size:14.5px;display:flex;align-items:center;gap:10px}
+.dl-past>summary::-webkit-details-marker{display:none}
+.dl-past>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);transition:transform .2s}
+.dl-past[open]>summary::before{transform:rotate(45deg)}
+.dl-past>summary:hover{color:var(--fg)}
+.dl-it{padding:13px 14px 13px 20px;margin-bottom:8px;border-radius:16px}
+.dl-it .tt{margin-top:7px;font-size:17px}
+.dl-it .cr{margin-top:3px}
+.dl-it a.lk{display:inline-block;margin:8px 14px 0 0}
+.dl-it .more{display:inline-block;margin-top:8px}
+.dl-day{margin-top:16px}

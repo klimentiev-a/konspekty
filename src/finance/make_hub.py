@@ -187,21 +187,21 @@ cards_artem = cards_artem[:cards_artem.rindex('\n  </div>')] + """
   </div>"""
 cards_artem += ('''
   <div class="cards" data-group="fin" hidden>
-    <div class="card f"><a class="cover" href="finance.html#learn" aria-label="Учебник финансов"></a>
-      <div class="ic">₽</div><b>Учебник финансов</b><span>Инвестиции и корпоративные финансы для собеседований: 5 шагов, шпаргалки, сектора, глоссарий</span>
-      <div class="links"><a href="finance.html#learn">Уроки</a><a href="finance.html#learn/sektor">Сектора</a><a href="finance.html#learn/glossariy">Глоссарий</a></div>
+    <div class="card f"><a class="cover" href="finance.html#markets" aria-label="Рынок сегодня"></a>
+      <div class="ic">%</div><b>Рынок сегодня</b><span>Что происходит и почему: разбор дня, Россия и мир, валюты, новости с причинами, календарь</span>
+      <div class="links"><a href="finance.html#markets">Сегодня</a><a href="finance.html#markets/ru">Россия</a><a href="finance.html#markets/us">Мир</a><a href="finance.html#markets/fx">Валюты</a><a href="finance.html#markets/news">Новости</a><a href="finance.html#markets/cal">Календарь</a></div>
     </div>
-    <div class="card f"><a class="cover" href="finance.html#markets" aria-label="Рынок"></a>
-      <div class="ic">%</div><b>Рынок</b><span>Что происходит сегодня и почему: цены, новости с причинами, календарь</span>
-      <div class="links"><a href="finance.html#markets">Сегодня</a><a href="finance.html#markets/ru">Россия</a><a href="finance.html#markets/us">Мир</a><a href="finance.html#markets/news">Новости</a></div>
+    <div class="card f"><a class="cover" href="finance.html#markets/bonds" aria-label="Облигации"></a>
+      <div class="ic">≡</div><b>Облигации</b><span>Рынок по рейтингам, подбор и разбор выпуска, свой портфель, риск и доходность за 10 лет, эмитенты</span>
+      <div class="links"><a href="finance.html#markets/bonds">Рынок и подбор</a><a href="finance.html#markets/risk">Риск и доходность</a><a href="fin2/index.html#screener">Полный скринер</a><a href="fin2/index.html#auctions">ОФЗ</a><a href="emitent.html">Эмитенты</a></div>
     </div>
-    <div class="card f"><a class="cover" href="lectures.html" aria-label="Презентации"></a>
-      <div class="ic">▤</div><b>Презентации</b><span>Отрасли, сделки и модели по темам: короткие презентации по курсам School of Finance, IB Club, Campus Finance</span>
-      <div class="links"><a href="lectures.html">Все темы</a></div>
+    <div class="card f"><a class="cover" href="finance.html#markets/ru" aria-label="Акции и фонды"></a>
+      <div class="ic">↗</div><b>Акции и фонды</b><span>Компании России и мира: цены, профили, мультипликаторы; скринер акций и фонды</span>
+      <div class="links"><a href="finance.html#markets/ru">Россия</a><a href="finance.html#markets/us">Мир</a><a href="fin2/akcii.html#screener">Скринер акций</a><a href="fin2/akcii.html#funds">Фонды</a></div>
     </div>
-    <div class="card f"><a class="cover" href="fin2/index.html" aria-label="Облигации и акции"></a>
-      <div class="ic">2</div><b>Облигации и акции</b><span>Скринеры, карточки выпусков, ОФЗ, макро, фонды</span>
-      <div class="links"><a href="fin2/index.html#screener">Облигации</a><a href="fin2/akcii.html#screener">Акции</a><a href="fin2/index.html#auctions">ОФЗ</a><a href="fin2/akcii.html#funds">Фонды</a><a href="emitent.html">Эмитент</a></div>
+    <div class="card f"><a class="cover" href="finance.html#learn" aria-label="Учебник и презентации"></a>
+      <div class="ic">₽</div><b>Учебник и презентации</b><span>Инвестиции и корпоративные финансы для собеседований: 5 шагов, сектора, глоссарий; презентации по темам</span>
+      <div class="links"><a href="finance.html#learn">Уроки</a><a href="finance.html#learn/sektor">Сектора</a><a href="finance.html#learn/glossariy">Глоссарий</a><a href="lectures.html">Презентации</a></div>
     </div>
   </div>
   <script>
