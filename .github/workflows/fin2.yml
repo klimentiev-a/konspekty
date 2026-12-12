@@ -53,10 +53,16 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.mode }}"; [ -n "$MODE" ] || MODE=auto
           set +e
+          touch /tmp/f2-start
           timeout 140m python3 fin2-export/export.py --out f2/data --state f2/state --$MODE > export.log 2>&1
           rc=$?
           grep -v "WARNING agencies\|MOEX retry" export.log | tail -400
           echo "код выхода: $rc"
+          # Мосбиржа отвечает GitHub-раннерам медленно (таймауты соединения), и полное обновление может не уложиться.
+          # Если свежий universe.json уже записан в этом запуске — сохраняем снимок, а не теряем всё.
+          if [ "$rc" = 124 ] && [ f2/data/universe.json -nt /tmp/f2-start ]; then
+            echo "::warning::таймаут после записи universe.json — сохраняем частичное обновление"; exit 0
+          fi
           exit $rc
       - name: Отправить ветку fin2-data
         if: success()   # после сбоя или отмены ветку не трогаем: прошлый снимок и база остаются целыми
