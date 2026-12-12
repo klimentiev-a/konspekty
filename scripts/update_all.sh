@@ -5,6 +5,9 @@
 # Запускают workflow «Автообновление данных» (каждый час, непрерывно) и «Обновить рынки» (при изменении скриптов).
 set -u
 cd "$(git rev-parse --show-toplevel)"
+# сертификаты Минцифры для iss.moex.com (ставит один раз за запуск раннера; см. scripts/ru_ca.sh)
+if [ -n "${GITHUB_ACTIONS:-}" ] && [ ! -f /usr/local/share/ca-certificates/russian_trusted_root_ca_pem.crt ]; then bash scripts/ru_ca.sh || true; fi
+[ -f /usr/local/share/ca-certificates/russian_trusted_root_ca_pem.crt ] && export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 export GIT_AUTHOR_NAME=hub-bot GIT_AUTHOR_EMAIL=hub-bot@users.noreply.github.com GIT_COMMITTER_NAME=hub-bot GIT_COMMITTER_EMAIL=hub-bot@users.noreply.github.com
 REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 t0=$(date +%s)
