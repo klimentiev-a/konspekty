@@ -6,13 +6,14 @@
 <title>Аналитика эмитентов 2 — Hub</title>
 <meta name="theme-color" content="#080b0c">
 <meta name="robots" content="noindex">
-<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="icon" href="favicon.svg?v=31" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=31" sizes="192x192">
 <script>(function(){var P='artem',T='b1c788442fe8f0a18b955452';function ok(){try{if(localStorage.getItem('hub:auth:'+P)===T)return true}catch(e){}return document.cookie.indexOf('hub_'+P+'='+T)>=0}if(!ok()){document.documentElement.style.visibility='hidden';var f=location.pathname.slice(location.pathname.lastIndexOf('/')+1)||'index.html';location.replace('index.html?login='+P+'&next='+encodeURIComponent(f+location.search+location.hash))}else{try{localStorage.setItem('hub:auth:'+P,T);localStorage.setItem('hub:last',P)}catch(e){}}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="fin2/styles.css?v=467">
-<link rel="stylesheet" href="fin2/fin2-hub.css?v=467">
+<link rel="stylesheet" href="fin2/styles.css?v=468">
+<link rel="stylesheet" href="fin2/fin2-hub.css?v=468">
 <style>
 /* тема раздела Облигации: те же классы body (light/paper/indigo) из localStorage bonds_theme */
 body{margin:0;min-height:100vh}
@@ -48,7 +49,7 @@ td.l,th.l{text-align:left}
 <div class="chips" id="tabs"></div>
 <div id="view"><div class="muted">Загрузка…</div></div>
 </div>
-<script src="fin2/research-echarts.js?v=467"></script>
+<script src="fin2/research-echarts.js?v=468"></script>
 <script>
 (function(){
 "use strict";
@@ -233,7 +234,7 @@ if(window.ResizeObserver)new ResizeObserver(postH).observe(document.body);
 // тема: слежение за переключением «Тёмный/Светлый/Индиго/Бумага» в Облигациях
 window.addEventListener("storage",function(e){if(e.key!=="bonds_theme")return;document.body.classList.remove("light","paper","indigo");if(e.newValue&&e.newValue!=="dark")document.body.classList.add(e.newValue);setTimeout(draw,0)});
 var h0=(location.hash||"").slice(1);if(V[h0])tab=h0;
-fetch("emitent-data/wush.json?v=467").then(function(r){return r.json()}).then(function(d){D=d;render()}).catch(function(e){$("#view").innerHTML='<div class="panel">Не удалось загрузить данные: '+e.message+'</div>'});
+fetch("emitent-data/wush.json?v=468").then(function(r){return r.json()}).then(function(d){D=d;render()}).catch(function(e){$("#view").innerHTML='<div class="panel">Не удалось загрузить данные: '+e.message+'</div>'});
 })();
 </script>
 </body>
