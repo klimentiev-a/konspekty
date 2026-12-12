@@ -1,0 +1,16 @@
+/* Оформление по умолчанию без «ИИ-вида» (Артём 12.12.2026: убрать скруглённые карточки, «пилюли», тёмный градиент и медь).
+   Действует на все страницы, кроме Учёбы, «Финансы 2» и Студии; только для оформления по умолчанию (data-skin="copper").
+   «Терминал» и «Стекло» не трогает. Правится здесь, а не в шаблонах. */
+:root[data-skin="copper"]{--bg:#0E0F11;--rail:#0E0F11;--surface:#131417;--fg:#E8E6E1;--muted:#9B9993;--faint:#6F6D68;--line:#2B2C30;--line2:#1F2024;
+  --accent:#AFC3D9;--accent2:#AFC3D9;--a1:#AFC3D9;--a2:#AFC3D9;--mark:#2A3848;--sh1:none;--sh2:none;--k:#AFC3D9}
+:root[data-skin="copper"] body{background:var(--bg)!important}
+:root[data-skin="copper"] *,:root[data-skin="copper"] *::before,:root[data-skin="copper"] *::after{border-radius:2px!important;box-shadow:none!important}
+/* вкладки вместо «пилюль» */
+:root[data-skin="copper"] .chip{border:0!important;border-bottom:2px solid transparent!important;background:none!important;color:var(--muted)!important;padding:8px 2px!important;margin-right:18px;min-height:36px;font-weight:500}
+:root[data-skin="copper"] .chip.on{color:var(--fg)!important;border-bottom-color:var(--fg)!important}
+:root[data-skin="copper"] .chip:hover{color:var(--fg)!important}
+/* тепловая таблица «Минное поле»: глубже цвет, чтобы белые цифры читались */
+:root[data-skin="copper"] [style*="--h"]{background:color-mix(in srgb,#4A77A8 var(--h),transparent)!important}
+/* Календарь: без фиолетового и без градиента в карточке «Ближайшее» */
+:root[data-skin="copper"] .dl{--k1:#AFC3D9;--k2:#AFC3D9;--k3:#AFC3D9}
+:root[data-skin="copper"] .dl *{background-image:none!important}
