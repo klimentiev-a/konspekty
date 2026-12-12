@@ -42,12 +42,25 @@ def _market_for_board(board: str | None) -> str:
     if b in _SHARE_BOARDS or b.startswith("TQT") or b.startswith("TQB"):
         return "shares"
     return MARKET
-TIMEOUT = 20
-RETRIES = 3              # ISS occasionally times out / rate-limits (429)
+# (соединение, чтение): с раннеров GitHub часть соединений к ISS не устанавливается вовсе —
+# такие обрываем за 6 с и пробуем снова, а не ждём 20 с (12.12.2026)
+TIMEOUT = (6, 25)
+RETRIES = 4              # ISS occasionally times out / rate-limits (429)
 RETRY_BACKOFF = 1.5      # seconds, multiplied by attempt number
 # не больше 10 одновременных запросов к ISS со всего процесса: при параллельной подгрузке
 # историй (постранично + пиры карточки) биржа иначе начинает рвать соединения
 _ISS_SEM = threading.BoundedSemaphore(10)
+
+
+_TLS = threading.local()
+
+
+def _session() -> requests.Session:
+    """Своя сессия на поток: соединение с ISS переиспользуется (keep-alive), без нового TLS на каждый запрос."""
+    s = getattr(_TLS, "s", None)
+    if s is None:
+        s = _TLS.s = requests.Session()
+    return s
 
 
 class MoexError(RuntimeError):
@@ -95,7 +108,7 @@ def _get(path: str, params: dict | None = None) -> dict:
     for attempt in range(1, RETRIES + 1):
         try:
             with _ISS_SEM:
-                r = requests.get(url, params=p, timeout=TIMEOUT)
+                r = _session().get(url, params=p, timeout=TIMEOUT)
             r.raise_for_status()
             return r.json()
         except requests.RequestException as e:  # network / http / timeout
