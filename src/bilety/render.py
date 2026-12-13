@@ -86,6 +86,12 @@ h2 .n { color: var(--c); }
 .short .norms { break-before: avoid; }
 .short .title-page { margin-bottom: 12pt; }
 .short .toc { column-count: 1; }
+/* краткие: без крупного оформления и строки норм (Артём 13.12: «бесполезное большое оформление, ссылки на нормы… суть повторить быстро») */
+.short .norms { display: none; }
+.short h2 { font-size: 10pt; line-height: 12.5pt; margin: 7pt 0 0; padding: 0 0 1.5pt; background: none; border: 0; border-bottom: .5pt solid #ddd; border-radius: 0; }
+.short h2 + p { margin-top: 2.5pt; }
+.short p { margin: 0 0 2pt; }
+.short li { margin: 0 0 .5pt; }
 .cols .tick { column-count: 2; column-gap: 17.2pt; font-size: 8.7pt; line-height: 12pt; }
 .cols h2 { font-size: 9.6pt; line-height: 12pt; margin: 0 0 0; padding: 2.6pt 6pt 3pt 7pt; }
 .cols section.t { margin: 0 0 5pt; }
