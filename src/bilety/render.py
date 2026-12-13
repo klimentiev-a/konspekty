@@ -25,7 +25,7 @@ b, strong { font-weight: 700; }
 .kick { font-size: 7.99pt; font-weight: 600; color: #b4532a; letter-spacing: .28em; line-height: 10.5pt; }
 h1 { font-size: 26pt; font-weight: 700; line-height: 31pt; margin: 9pt 0 0; letter-spacing: -.02em; }
 .sub { font-size: 9pt; color: #787878; margin: 6.5pt 0 0; line-height: 12pt; }
-.toc { border-top: .75pt solid #ddd; margin-top: 14.5pt; padding-top: 7.75pt;
+.toc { border-top: .75pt solid #ddd; margin-top: 14.5pt; padding-top: 7.75pt; column-count: 2; column-gap: 19.1pt;
        font-size: 8.6pt; line-height: 11.625pt; }
 .toc a.ti { color: inherit; text-decoration: none; }
 .toc div, .toc a.ti { display: flex; break-inside: avoid; margin: 0 0 3.375pt; }
@@ -85,6 +85,7 @@ h2 .n { color: var(--c); }
 .short li, .short p, .short .norms { break-inside: avoid; }
 .short .norms { break-before: avoid; }
 .short .title-page { margin-bottom: 12pt; }
+.short .toc { column-count: 1; }
 .cols .tick { column-count: 2; column-gap: 17.2pt; font-size: 8.7pt; line-height: 12pt; }
 .cols h2 { font-size: 9.6pt; line-height: 12pt; margin: 0 0 0; padding: 2.6pt 6pt 3pt 7pt; }
 .cols section.t { margin: 0 0 5pt; }
