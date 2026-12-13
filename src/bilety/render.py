@@ -25,7 +25,7 @@ b, strong { font-weight: 700; }
 .kick { font-size: 7.99pt; font-weight: 600; color: #b4532a; letter-spacing: .28em; line-height: 10.5pt; }
 h1 { font-size: 26pt; font-weight: 700; line-height: 31pt; margin: 9pt 0 0; letter-spacing: -.02em; }
 .sub { font-size: 9pt; color: #787878; margin: 6.5pt 0 0; line-height: 12pt; }
-.toc { border-top: .75pt solid #ddd; margin-top: 14.5pt; padding-top: 7.75pt; column-count: 2; column-gap: 19.1pt;
+.toc { border-top: .75pt solid #ddd; margin-top: 14.5pt; padding-top: 7.75pt;
        font-size: 8.6pt; line-height: 11.625pt; }
 .toc a.ti { color: inherit; text-decoration: none; }
 .toc div, .toc a.ti { display: flex; break-inside: avoid; margin: 0 0 3.375pt; }
@@ -202,7 +202,7 @@ def sess_html(key):
 def build(key, src, short=False):
     name, sub, div = (SUBJ_SHORT if short else SUBJ)[key]
     CUR[0] = key
-    cols = short and key == 'konst'
+    cols = False  # Артём 13.12: никаких двух столбцов
     T = parse(src)
     toc = []
     for t in T:
