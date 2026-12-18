@@ -1,6 +1,11 @@
 name: Тексты Пленумов (ГК)
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'ключи через пробел'
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -10,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Скачать Пленумы
-        run: python3 src/laws/build_plenums.py 2>&1 | tail -n 80
+        run: python3 src/laws/build_plenums.py ${{ github.event.inputs.only }} 2>&1 | tail -n 80
       - name: Сохранить в main
         run: |
           git config user.name "laws-bot"; git config user.email "laws-bot@users.noreply.github.com"
