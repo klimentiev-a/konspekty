@@ -64,6 +64,12 @@ def main(key):
         else:
             raise ValueError(op)
         log.append((n, op))
+    import os, glob
+    for f in sorted(glob.glob(f'rw/{key}/*.md')):   # переписанные целиком билеты (вычитка 18.12)
+        num = int(os.path.basename(f)[:2]); txt = [l for l in open(f, encoding='utf-8').read().split('\n') if l.strip()]
+        assert txt[0].startswith('# %02d | ' % num) and txt[-1].startswith('N: '), f
+        for k, (n, L) in enumerate(T):
+            if n == num: T[k][1][:] = txt; log.append((n, 'rw'))
     out = []
     for n, L in T:
         out.append('\n'.join(L)); out.append('')
