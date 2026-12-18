@@ -121,7 +121,7 @@
 .cv .tg span:not(:last-child)::after{content:"·";margin-left:calc(var(--tx)*.9)}
 .cv .go{color:var(--g);font:600 var(--sm)/1 'IBM Plex Sans',sans-serif}
 /* навигация */
-.nv{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--fg);display:grid;place-items:center;cursor:pointer;z-index:3;opacity:.0;transition:opacity .2s,background .15s}
+.nv{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--fg);display:grid;place-items:center;cursor:pointer;z-index:3;opacity:.0;transition:opacity .2s,background .15s}
 .nv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .nv.p{left:10px}.nv.n{right:10px}
 .stage:hover .nv,.nv:focus-visible{opacity:.9}.nv:hover{background:var(--g);color:var(--surface);opacity:1}
@@ -145,7 +145,7 @@
 .rel a{display:inline-flex;align-items:center;min-height:34px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font:500 13.5px/1.2 'IBM Plex Sans',sans-serif;text-decoration:none}
 .rel a:hover{border-color:var(--g);color:var(--g)}
 /* обзор слайдов */
-.ovw{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 16px 40px}
+.ovw{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--bg) 97%,transparent);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 16px 40px}
 .ovw .oh{max-width:1180px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 15px 'IBM Plex Sans',sans-serif}
 .ovw .og{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
 .ovw button.o{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;min-height:96px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);cursor:pointer;font:inherit;position:relative;overflow:hidden}

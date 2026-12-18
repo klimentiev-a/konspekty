@@ -15,7 +15,7 @@ css=('<style>'
      'html:root[data-skin=c] #hubfix,html:root[data-skin=f] #hubfix{position:absolute;left:4px;top:50%;margin:-18px 0 0;width:36px;height:36px}'
      '@media (min-width:900px){'
      'html:root[data-skin=c] #hubfix,html:root[data-skin=f] #hubfix{position:fixed;z-index:70;top:12px;left:18px;margin:0;width:42px;height:42px;'
-     '-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(0,0,0,.08)}'
+     ';box-shadow:0 2px 10px rgba(0,0,0,.08)}'
      'html:root[data-skin=c] #hubfix svg,html:root[data-skin=f] #hubfix svg{width:19px;height:19px}}'
      '@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}'
      '</style>')
