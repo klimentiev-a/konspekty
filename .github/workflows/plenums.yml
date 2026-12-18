@@ -1,0 +1,20 @@
+name: Тексты Пленумов (ГК)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  plenums:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Скачать Пленумы
+        run: python3 src/laws/build_plenums.py 2>&1 | tail -n 80
+      - name: Сохранить в main
+        run: |
+          git config user.name "laws-bot"; git config user.email "laws-bot@users.noreply.github.com"
+          git add laws
+          git diff --cached --quiet && { echo "без изменений"; exit 0; }
+          git commit -qm "Тексты Пленумов (laws/plenum_*.json)"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
